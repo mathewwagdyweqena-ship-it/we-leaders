@@ -493,7 +493,7 @@ role_owner:"المدير الرئيسي",role_manager:"مدير",role_visitor:"�
 mgrTitle:"إدارة المديرين",mgrEmailPh:"إيميل المدير الجديد",mgrAdd:"إضافة مدير",mgrNone:"لا يوجد مديرين بعد.",
 mgrActive:"نشط",mgrStopped:"موقوف",mgrStop:"إيقاف",mgrEnable:"تفعيل",
 confirmDel:"حذف هذا المدير؟",badEmail:"إيميل غير صحيح",
-mgrAdded:"تمت إضافة المدير. لازم يسجّل بنفس الإيميل ويفعّله."});
+mgrAdded:"تمت إضافة المدير. لازم يسجّل بنفس الإيميل ويفعّله.",addedBy:"أضافه"});
 Object.assign(translations.en,{distributed:"Students distributed across groups",
 authTitle:"Admin sign-in",
 authOffMsg:"Demo mode: the site is not connected to a database yet, so data is saved in this browser only.",
@@ -512,7 +512,7 @@ role_owner:"Owner",role_manager:"Manager",role_visitor:"Visitor (view only)",
 mgrTitle:"Manage managers",mgrEmailPh:"New manager email",mgrAdd:"Add manager",mgrNone:"No managers yet.",
 mgrActive:"Active",mgrStopped:"Suspended",mgrStop:"Suspend",mgrEnable:"Enable",
 confirmDel:"Delete this manager?",badEmail:"Invalid email",
-mgrAdded:"Manager added. They must sign up with the same email and verify it."});
+mgrAdded:"Manager added. They must sign up with the same email and verify it.",addedBy:"added by"});
 
 const cloud=!!(window.FB_CONFIG&&window.FB_CONFIG.apiKey);
 let canEdit=!cloud,role='visitor',curUser=null,managers=[],authMsg='',unsubAdmins=null;
@@ -761,7 +761,7 @@ function renderAuth(){
   $('backendNoteP').classList.toggle('hidden',cloud);
   $('authLogin').classList.toggle('hidden',!cloud||!!curUser);
   $('authIn').classList.toggle('hidden',!cloud||!curUser);
-  $('mgrPanel').classList.toggle('hidden',role!=='owner');
+  $('mgrPanel').classList.toggle('hidden',role!=='owner'&&role!=='manager');
   $('authMsg').textContent=authMsg;
   if(curUser){
     $('authWho').textContent=curUser.email||'';
@@ -769,9 +769,10 @@ function renderAuth(){
     $('resendBtn').classList.toggle('hidden',!!curUser.emailVerified);
   }
   $('mgrList').innerHTML=managers.length?managers.map(m=>
-    '<div class="student"><div><strong>'+esc(m.email)+'</strong> <span class="badge">'+esc(t(m.active?'mgrActive':'mgrStopped'))+'</span></div>'+
-    '<div class="row"><button class="secondary" data-mgr-toggle="'+esc(m.email)+'">'+esc(t(m.active?'mgrStop':'mgrEnable'))+'</button>'+
-    '<button class="danger" data-mgr-del="'+esc(m.email)+'">'+esc(t('delete'))+'</button></div></div>'
+    '<div class="student"><div><strong>'+esc(m.email)+'</strong> <span class="badge">'+esc(t(m.active?'mgrActive':'mgrStopped'))+'</span>'+
+    (m.addedBy?' <span class="muted">· '+esc(t('addedBy'))+' '+esc(m.addedBy)+'</span>':'')+'</div>'+
+    (role==='owner'?'<div class="row"><button class="secondary" data-mgr-toggle="'+esc(m.email)+'">'+esc(t(m.active?'mgrStop':'mgrEnable'))+'</button>'+
+    '<button class="danger" data-mgr-del="'+esc(m.email)+'">'+esc(t('delete'))+'</button></div>':'')+'</div>'
   ).join(''):'<p class="muted">'+esc(t('mgrNone'))+'</p>';
 }
 
@@ -791,9 +792,9 @@ async function onUser(u){
       }catch(e){}
     }
   }
-  if(role==='owner'){
+  if(role==='owner'||role==='manager'){
     unsubAdmins=api.fs.onSnapshot(api.fs.collection(api.db,'admins'),snap=>{
-      managers=snap.docs.map(d=>({email:d.id,active:d.data().active===true}));
+      managers=snap.docs.map(d=>({email:d.id,active:d.data().active===true,addedBy:d.data().addedBy||''}));
       renderAuth();
     },()=>{});
   }
@@ -844,11 +845,11 @@ async function authLogout(){
   try{await api.au.signOut(api.auth);authMsg='';renderAuth()}catch(e){authErr(e)}
 }
 async function addManager(){
-  if(!api.ready||role!=='owner')return;
+  if(!api.ready||(role!=='owner'&&role!=='manager')||!curUser)return;
   const em=$('mgrEmail').value.trim().toLowerCase();
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){authMsg=t('badEmail');renderAuth();return}
   try{
-    await api.fs.setDoc(api.fs.doc(api.db,'admins',em),{email:em,active:true,addedAt:api.fs.serverTimestamp()});
+    await api.fs.setDoc(api.fs.doc(api.db,'admins',em),{email:em,active:true,addedBy:String(curUser.email).toLowerCase(),addedAt:api.fs.serverTimestamp()});
     $('mgrEmail').value='';authMsg=t('mgrAdded');renderAuth();
   }catch(e){authErr(e)}
 }

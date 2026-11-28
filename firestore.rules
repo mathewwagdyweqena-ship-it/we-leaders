@@ -17,9 +17,17 @@ service cloud.firestore {
     }
 
     // قائمة المديرين: المدير الرئيسي فقط يقرأ ويكتب، والمدير يقرأ سجله هو
+    // المدير يقدر يضيف مديرين جدد فقط، والمدير الرئيسي وحده يوقف أو يحذف
     match /admins/{id} {
-      allow read: if isOwner() || (verified() && myEmail() == id);
-      allow write: if isOwner();
+      allow read: if isOwner() || isManager() || (verified() && myEmail() == id);
+      allow create: if isOwner() || (
+        isManager()
+        && request.resource.data.keys().hasOnly(['email', 'active', 'addedBy', 'addedAt'])
+        && request.resource.data.email == id
+        && request.resource.data.active == true
+        && request.resource.data.addedBy == myEmail()
+      );
+      allow update, delete: if isOwner();
     }
 
     // بيانات المنصة: الكل يشاهد، المدير الرئيسي والمديرين فقط يعدّلون
