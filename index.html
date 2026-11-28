@@ -61,6 +61,46 @@ footer{text-align:center;padding:25px;color:#e0d8ee}
 .guide-controls{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
 [dir="ltr"] .student{border-inline-start:0;border-left:5px solid #a47be4}
 [dir="ltr"] .student.girl{border-left-color:#55c99a}
+/* ===== لوحة الإدارة ===== */
+.brand-logo{height:60px;width:auto;max-width:220px;object-fit:contain}
+header .brand-logo{display:block;margin:0 auto 10px}
+.adm-head{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:6px}
+.adm-head h2{margin:0}
+.adm-head p{margin:2px 0 0;font-size:14px}
+.adm-card{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0}
+.adm-card h3{margin:0 0 14px;font-size:17px;color:#fff}
+.login-card{max-width:440px;margin:6px auto;text-align:center}
+.login-card .sub{color:var(--muted);margin:0 0 18px;font-size:14px}
+.login-card input{text-align:start}
+.btn-wide{width:100%;padding:13px 15px;font-size:15px}
+.btn-google{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#2b2b3a;border:1px solid #dcd8e8}
+.btn-google:hover{filter:none;background:#f3f0fa}
+.divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px;margin:16px 0}
+.divider:before,.divider:after{content:"";flex:1;height:1px;background:var(--line)}
+.link-row{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:12px}
+.link-btn{background:none;border:0;padding:4px 2px;color:#c9b4f4;font-weight:normal;text-decoration:underline;font-size:14px}
+.link-btn:hover{transform:none}
+.profile{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.profile .who{flex:1;min-width:180px}
+.profile .who strong{display:block;direction:ltr;text-align:start;overflow-wrap:anywhere}
+.avatar{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#8054c7,#27966b);display:grid;place-items:center;font-weight:bold;font-size:18px;flex:none}
+.avatar.sm{width:36px;height:36px;font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin:16px 0}
+.stat-box{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
+.stat-box b{display:block;font-size:28px}
+.stat-box span{color:var(--muted);font-size:13px}
+.mgr-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line);margin:8px 0}
+.mgr-row .info{display:flex;align-items:center;gap:12px;min-width:0}
+.mgr-row strong{direction:ltr;overflow-wrap:anywhere}
+.small{font-size:12px}
+.notif{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:12px;margin:8px 0;background:rgba(255,255,255,.04);border:1px solid transparent}
+.notif.unread{background:rgba(39,150,107,.18);border-color:rgba(39,150,107,.55)}
+.notif b{direction:ltr;unicode-bidi:embed}
+.card-title{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.card-title h3{margin:0}
+.card-title button{padding:7px 12px;font-size:13px}
+.count-pill{display:inline-block;min-width:22px;padding:1px 8px;border-radius:12px;background:#e0476b;color:#fff;font-size:12px;margin-inline-start:6px}
+.nbadge{position:absolute;top:-7px;inset-inline-end:-6px;min-width:20px;height:20px;border-radius:10px;background:#e0476b;color:#fff;font-size:12px;display:grid;place-items:center;padding:0 5px}
 @media(max-width:600px){main{padding:12px}section{padding:16px}.stage-layout{grid-template-columns:1fr}.topbar{position:static}}
 
 /* مشهد ثلاثي الأبعاد للطوابير */
@@ -94,6 +134,7 @@ footer{text-align:center;padding:25px;color:#e0d8ee}
 <body>
 
 <header>
+  <img class="brand-logo" src="logo.png" alt="WE Schools" onerror="this.style.display='none'">
   <h1>WE LEADERS</h1>
   <p data-i18n="subtitle">المنصة الشاملة لإدارة المدرسة وتنظيم القادة</p>
 </header>
@@ -108,7 +149,7 @@ footer{text-align:center;padding:25px;color:#e0d8ee}
     <button onclick="show('radio')" data-i18n="radio">الإذاعة</button>
     <button onclick="show('map')" data-i18n="map">الخريطة الذهنية</button>
     <button onclick="show('guide')" data-i18n="guide">دليل الحركة</button>
-    <button onclick="show('admin')" data-i18n="admin">الإدارة</button>
+    <button onclick="show('admin')" style="position:relative"><span data-i18n="admin">الإدارة</span><span id="navBadge" class="nbadge hidden"></span></button>
   </nav>
 </div>
 
@@ -254,51 +295,78 @@ footer{text-align:center;padding:25px;color:#e0d8ee}
 </section>
 
 <section id="admin" class="hidden">
-  <h2 data-i18n="adminTitle">إدارة المنصة</h2>
+  <div class="adm-head">
+    <img class="brand-logo" src="logo.png" alt="WE Schools" onerror="this.style.display='none'">
+    <div>
+      <h2 data-i18n="adminTitle">إدارة المنصة</h2>
+      <p class="muted" data-i18n="admSub">لوحة التحكم في الحسابات والصلاحيات</p>
+    </div>
+  </div>
 
-  <div class="card" id="authBox">
-    <h3 data-i18n="authTitle">تسجيل دخول الإدارة</h3>
+  <div class="adm-card" id="authBox">
     <div id="authOff" class="notice" data-i18n="authOffMsg">الوضع التجريبي: الموقع غير مربوط بقاعدة بيانات بعد، فالبيانات محفوظة في هذا المتصفح فقط.</div>
 
-    <div id="authLogin" class="hidden">
-      <input id="authEmail" type="email" autocomplete="username" data-placeholder="authEmail" placeholder="الإيميل">
-      <input id="authPass" type="password" autocomplete="current-password" data-placeholder="authPass" placeholder="الرقم السري">
-      <div class="row">
-        <button onclick="authLogin()" data-i18n="authLoginBtn">دخول</button>
-        <button class="secondary" onclick="authGoogle()" data-i18n="authGoogleBtn">الدخول بحساب جوجل</button>
-        <button class="secondary" onclick="authSignup()" data-i18n="authSignupBtn">إنشاء حساب جديد</button>
-        <button class="secondary" onclick="authReset()" data-i18n="authResetBtn">نسيت الرقم السري</button>
+    <div id="authLogin" class="login-card hidden">
+      <h3 data-i18n="authTitle">تسجيل دخول الإدارة</h3>
+      <p class="sub" data-i18n="loginSub">سجّل دخولك للوصول إلى لوحة الإدارة</p>
+      <button class="btn-wide btn-google" onclick="authGoogle()"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span data-i18n="authGoogleBtn">الدخول بحساب جوجل</span></button>
+      <div class="divider" data-i18n="orLabel">أو</div>
+      <input id="authEmail" type="email" dir="ltr" autocomplete="username" data-placeholder="authEmail" placeholder="الإيميل">
+      <input id="authPass" type="password" dir="ltr" autocomplete="current-password" data-placeholder="authPass" placeholder="الرقم السري">
+      <button class="btn-wide" onclick="authLogin()" data-i18n="authLoginBtn">دخول</button>
+      <div class="link-row">
+        <button class="link-btn" onclick="authSignup()" data-i18n="authSignupBtn">إنشاء حساب جديد</button>
+        <button class="link-btn" onclick="authReset()" data-i18n="authResetBtn">نسيت الرقم السري</button>
       </div>
     </div>
 
     <div id="authIn" class="hidden">
-      <p><span data-i18n="signedAs">مسجّل بـ</span> <strong id="authWho"></strong> — <span class="badge" id="authRole"></span></p>
-      <div class="row">
+      <div class="profile">
+        <div class="avatar" id="authAvatar">?</div>
+        <div class="who">
+          <span class="muted small" data-i18n="signedAs">مسجّل بـ</span>
+          <strong id="authWho"></strong>
+        </div>
+        <span class="badge" id="authRole"></span>
         <button class="secondary" onclick="authLogout()" data-i18n="authLogoutBtn">تسجيل خروج</button>
-        <button id="resendBtn" class="secondary hidden" onclick="authResend()" data-i18n="authResendBtn">إعادة إرسال رسالة التفعيل</button>
       </div>
+      <button id="resendBtn" class="secondary hidden" style="margin-top:12px" onclick="authResend()" data-i18n="authResendBtn">إعادة إرسال رسالة التفعيل</button>
     </div>
 
     <div id="authMsg" role="status"></div>
   </div>
 
-  <div class="card hidden" id="mgrPanel">
+  <div class="stats hidden" id="statsRow">
+    <div class="stat-box"><b id="stTotal">0</b><span data-i18n="statTotal">إجمالي المديرين</span></div>
+    <div class="stat-box"><b id="stActive">0</b><span data-i18n="mgrActive">نشط</span></div>
+    <div class="stat-box"><b id="stStopped">0</b><span data-i18n="mgrStopped">موقوف</span></div>
+  </div>
+
+  <div class="adm-card hidden" id="notifCard">
+    <div class="card-title">
+      <h3><span data-i18n="notifTitle">إشعارات الإضافات</span><span class="count-pill hidden" id="notifCount"></span></h3>
+      <button class="secondary" onclick="markNotifs()" data-i18n="markRead">تحديد الكل كمقروء</button>
+    </div>
+    <div id="notifList"></div>
+  </div>
+
+  <div class="adm-card hidden" id="mgrPanel">
     <h3 data-i18n="mgrTitle">إدارة المديرين</h3>
     <textarea id="mgrEmail" rows="3" dir="ltr" data-placeholder="mgrEmailPh" placeholder="إيميلات المديرين (واحد في كل سطر أو مفصولة بفاصلة)"></textarea>
-    <p class="muted" data-i18n="mgrHint">أسهل طريقة: كل مدرس يدخل بحساب جوجل (Gmail) بنفس الإيميل، من غير إنشاء حساب.</p>
+    <p class="muted small" data-i18n="mgrHint">أسهل طريقة: كل مدرس يدخل بحساب جوجل (Gmail) بنفس الإيميل، من غير إنشاء حساب.</p>
     <button onclick="addManager()" data-i18n="mgrAdd">إضافة مدير</button>
-    <div id="mgrList"></div>
+    <div id="mgrList" style="margin-top:14px"></div>
   </div>
 
   <div class="notice" id="demoNotice" data-i18n="securityNotice">
     تنبيه مهم: هذه النسخة واجهة تجريبية فقط. صلاحيات المديرين الحقيقية وتسجيل الدخول الآمن ومشاركة البيانات بين الأجهزة تحتاج إلى خدمة خلفية وقاعدة بيانات. لا تضع كلمات مرور أو بيانات حساسة في هذا الملف.
   </div>
 
-  <div class="card">
-    <h3 data-i18n="roleTitle">نظام الصلاحيات المطلوب</h3>
+  <div class="adm-card">
+    <h3 data-i18n="roleTitle">نظام الصلاحيات</h3>
     <ul>
-      <li data-i18n="ownerRole">المدير الرئيسي: أنت وحدك تضيف المديرين وتوقف حساباتهم.</li>
-      <li data-i18n="managerRole">المدير: يضيف الطلاب والمحتوى ويعدّل ما تسمح به صلاحياته، ولا يضيف مديرين.</li>
+      <li data-i18n="ownerRole">المدير الرئيسي: أنت وحدك توقف حسابات المديرين أو تحذفها.</li>
+      <li data-i18n="managerRole">المدير: يضيف الطلاب والمحتوى ويعدّل، ويقدر يضيف مديرين جدد (ويوصل المدير الرئيسي إشعار)، لكن لا يوقف أو يحذف مديرين.</li>
       <li data-i18n="visitorRole">الزائر: مشاهدة فقط دون إضافة أو تعديل أو حذف.</li>
     </ul>
   </div>
@@ -384,8 +452,8 @@ guideReady:"الشرح جاهز للتشغيل.",
 adminTitle:"إدارة المنصة",
 securityNotice:"تنبيه مهم: هذه النسخة واجهة تجريبية فقط. صلاحيات المديرين الحقيقية وتسجيل الدخول الآمن ومشاركة البيانات بين الأجهزة تحتاج إلى خدمة خلفية وقاعدة بيانات. لا تضع كلمات مرور أو بيانات حساسة في هذا الملف.",
 roleTitle:"نظام الصلاحيات المطلوب",
-ownerRole:"المدير الرئيسي: أنت وحدك تضيف المديرين وتوقف حساباتهم.",
-managerRole:"المدير: يضيف الطلاب والمحتوى ويعدّل ما تسمح به صلاحياته، ولا يضيف مديرين.",
+ownerRole:"المدير الرئيسي: أنت وحدك توقف حسابات المديرين أو تحذفها.",
+managerRole:"المدير: يضيف الطلاب والمحتوى ويعدّل، ويقدر يضيف مديرين جدد (ويوصل المدير الرئيسي إشعار)، لكن لا يوقف أو يحذف مديرين.",
 visitorRole:"الزائر: مشاهدة فقط دون إضافة أو تعديل أو حذف.",
 backendNote:"GitHub Pages يستضيف الواجهة فقط؛ لا يستطيع وحده حماية حسابات المديرين أو مزامنة البيانات بين الأجهزة. سنحتاج ربط قاعدة بيانات وتسجيل دخول موثوقين قبل استخدام المنصة فعلياً.",
 empty:"لا يوجد طلاب حتى الآن",
@@ -460,8 +528,8 @@ guideReady:"The guide is ready to play.",
 adminTitle:"Platform administration",
 securityNotice:"Important: This is a front-end prototype only. Real manager permissions, secure sign-in and shared data across devices require a backend service and database. Do not put passwords or sensitive data in this file.",
 roleTitle:"Required permission system",
-ownerRole:"Owner: only you can create and disable manager accounts.",
-managerRole:"Manager: can add students and content and edit permitted data, but cannot create managers.",
+ownerRole:"Owner: only you can suspend or delete manager accounts.",
+managerRole:"Manager: can add students and content, edit data, and add new managers (the owner is notified), but cannot suspend or delete managers.",
 visitorRole:"Visitor: view-only access with no adding, editing or deleting.",
 backendNote:"GitHub Pages hosts the front end only; it cannot securely protect manager accounts or sync data across devices by itself. A trusted database and sign-in are needed before real use.",
 empty:"No students yet",
@@ -494,7 +562,7 @@ role_owner:"المدير الرئيسي",role_manager:"مدير",role_visitor:"�
 mgrTitle:"إدارة المديرين",mgrEmailPh:"إيميلات المديرين (واحد في كل سطر أو مفصولة بفاصلة)",mgrAdd:"إضافة مدير",mgrNone:"لا يوجد مديرين بعد.",
 mgrActive:"نشط",mgrStopped:"موقوف",mgrStop:"إيقاف",mgrEnable:"تفعيل",
 confirmDel:"حذف هذا المدير؟",badEmail:"إيميل غير صحيح",
-mgrAdded:"تمت إضافة {n} مدير. يدخلوا بحساب جوجل بنفس الإيميل.",mgrFailed:"فشلت",mgrHint:"أسهل طريقة: كل مدرس يدخل بحساب جوجل (Gmail) بنفس الإيميل، من غير إنشاء حساب.",addedBy:"أضافه"});
+mgrAdded:"تمت إضافة {n} مدير. يدخلوا بحساب جوجل بنفس الإيميل.",mgrFailed:"فشلت",mgrHint:"أسهل طريقة: كل مدرس يدخل بحساب جوجل (Gmail) بنفس الإيميل، من غير إنشاء حساب.",addedBy:"أضافه",admSub:"لوحة التحكم في الحسابات والصلاحيات",loginSub:"سجّل دخولك للوصول إلى لوحة الإدارة",orLabel:"أو",statTotal:"إجمالي المديرين",notifTitle:"إشعارات الإضافات",markRead:"تحديد الكل كمقروء",notifNone:"لا توجد إضافات من مديرين آخرين.",notifAdded:"{by} أضاف {who}"});
 Object.assign(translations.en,{distributed:"Students distributed across groups",
 authTitle:"Admin sign-in",
 authOffMsg:"Demo mode: the site is not connected to a database yet, so data is saved in this browser only.",
@@ -513,10 +581,10 @@ role_owner:"Owner",role_manager:"Manager",role_visitor:"Visitor (view only)",
 mgrTitle:"Manage managers",mgrEmailPh:"Manager emails (one per line or comma-separated)",mgrAdd:"Add manager",mgrNone:"No managers yet.",
 mgrActive:"Active",mgrStopped:"Suspended",mgrStop:"Suspend",mgrEnable:"Enable",
 confirmDel:"Delete this manager?",badEmail:"Invalid email",
-mgrAdded:"{n} manager(s) added. They can sign in with Google using the same email.",mgrFailed:"failed",mgrHint:"Easiest: each teacher signs in with their Google (Gmail) account using the same email, no sign-up needed.",addedBy:"added by"});
+mgrAdded:"{n} manager(s) added. They can sign in with Google using the same email.",mgrFailed:"failed",mgrHint:"Easiest: each teacher signs in with their Google (Gmail) account using the same email, no sign-up needed.",addedBy:"added by",admSub:"Accounts and permissions control panel",loginSub:"Sign in to access the admin panel",orLabel:"or",statTotal:"Total managers",notifTitle:"Additions alerts",markRead:"Mark all as read",notifNone:"No additions by other managers.",notifAdded:"{by} added {who}"});
 
 const cloud=!!(window.FB_CONFIG&&window.FB_CONFIG.apiKey);
-let canEdit=!cloud,role='visitor',curUser=null,managers=[],authMsg='',unsubAdmins=null;
+let firstAdmins=true,canEdit=!cloud,role='visitor',curUser=null,managers=[],authMsg='',unsubAdmins=null;
 const api={ready:false};
 let lang='ar';
 let students=[];
@@ -560,12 +628,12 @@ function allowed(){
   return true;
 }
 
-function toast(msg){
+function toast(msg,ms){
   const d=document.createElement('div');
   d.textContent=msg;
   d.style.cssText='position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#27966b;color:#fff;padding:11px 18px;border-radius:12px;z-index:99;font-weight:bold;box-shadow:0 8px 20px #0007';
   document.body.appendChild(d);
-  setTimeout(()=>d.remove(),2000);
+  setTimeout(()=>d.remove(),ms||2000);
 }
 
 function show(id){
@@ -753,25 +821,59 @@ $('studentList').addEventListener('click',function(e){
 });
 
 /* ===== تسجيل الدخول وإدارة المديرين ===== */
+function ownerEmail(){return String(window.OWNER_EMAIL||'').trim().toLowerCase()}
+function fmtTime(ms){try{return new Date(ms).toLocaleString(lang==='ar'?'ar-EG':'en-GB',{dateStyle:'medium',timeStyle:'short'})}catch(e){return ''}}
+function seenAt(){try{return Number(localStorage.getItem('weSeen')||0)}catch(e){return 0}}
+function othersAdds(){
+  const owner=ownerEmail();
+  return managers.filter(m=>m.addedBy&&m.addedBy!==owner).sort((a,b)=>b.at-a.at);
+}
+function markNotifs(){
+  const mx=Math.max(0,...othersAdds().map(n=>n.at));
+  try{localStorage.setItem('weSeen',String(mx))}catch(e){}
+  renderAuth();
+}
 function renderAuth(){
   document.body.classList.toggle('view-only',cloud&&!canEdit);
   const off=$('authOff');
   if(!off)return;
+  const isAdm=role==='owner'||role==='manager';
   off.classList.toggle('hidden',cloud);
   $('demoNotice').classList.toggle('hidden',cloud);
   $('backendNoteP').classList.toggle('hidden',cloud);
   $('authLogin').classList.toggle('hidden',!cloud||!!curUser);
   $('authIn').classList.toggle('hidden',!cloud||!curUser);
-  $('mgrPanel').classList.toggle('hidden',role!=='owner'&&role!=='manager');
+  $('mgrPanel').classList.toggle('hidden',!isAdm);
+  $('statsRow').classList.toggle('hidden',!isAdm);
+  $('notifCard').classList.toggle('hidden',role!=='owner');
   $('authMsg').textContent=authMsg;
   if(curUser){
     $('authWho').textContent=curUser.email||'';
+    $('authAvatar').textContent=String(curUser.email||'?').charAt(0).toUpperCase();
     $('authRole').textContent=t('role_'+role);
     $('resendBtn').classList.toggle('hidden',!!curUser.emailVerified);
   }
-  $('mgrList').innerHTML=managers.length?managers.map(m=>
-    '<div class="student"><div><strong>'+esc(m.email)+'</strong> <span class="badge">'+esc(t(m.active?'mgrActive':'mgrStopped'))+'</span>'+
-    (m.addedBy?' <span class="muted">· '+esc(t('addedBy'))+' '+esc(m.addedBy)+'</span>':'')+'</div>'+
+  $('stTotal').textContent=managers.length;
+  $('stActive').textContent=managers.filter(m=>m.active).length;
+  $('stStopped').textContent=managers.filter(m=>!m.active).length;
+
+  const nf=role==='owner'?othersAdds():[];
+  const seen=seenAt();
+  const unread=nf.filter(n=>n.at>seen).length;
+  $('navBadge').textContent=unread;
+  $('navBadge').classList.toggle('hidden',!unread);
+  $('notifCount').textContent=unread;
+  $('notifCount').classList.toggle('hidden',!unread);
+  $('notifList').innerHTML=nf.length?nf.map(n=>
+    '<div class="notif'+(n.at>seen?' unread':'')+'"><div class="avatar sm">'+esc(String(n.addedBy).charAt(0).toUpperCase())+'</div>'+
+    '<div><div>'+esc(t('notifAdded')).replace('{by}','<b>'+esc(n.addedBy)+'</b>').replace('{who}','<b>'+esc(n.email)+'</b>')+'</div>'+
+    '<div class="muted small">'+esc(fmtTime(n.at))+'</div></div></div>'
+  ).join(''):'<p class="muted">'+esc(t('notifNone'))+'</p>';
+
+  $('mgrList').innerHTML=managers.length?managers.slice().sort((a,b)=>b.at-a.at).map(m=>
+    '<div class="mgr-row"><div class="info"><div class="avatar sm">'+esc(String(m.email).charAt(0).toUpperCase())+'</div>'+
+    '<div><strong>'+esc(m.email)+'</strong> <span class="badge">'+esc(t(m.active?'mgrActive':'mgrStopped'))+'</span>'+
+    (m.addedBy?'<div class="muted small">'+esc(t('addedBy'))+' '+esc(m.addedBy)+(m.at?' · '+esc(fmtTime(m.at)):'')+'</div>':'')+'</div></div>'+
     (role==='owner'?'<div class="row"><button class="secondary" data-mgr-toggle="'+esc(m.email)+'">'+esc(t(m.active?'mgrStop':'mgrEnable'))+'</button>'+
     '<button class="danger" data-mgr-del="'+esc(m.email)+'">'+esc(t('delete'))+'</button></div>':'')+'</div>'
   ).join(''):'<p class="muted">'+esc(t('mgrNone'))+'</p>';
@@ -780,7 +882,7 @@ function renderAuth(){
 function authErr(e){authMsg=t('authError')+' ('+((e&&(e.code||e.message))||'')+')';renderAuth()}
 
 async function onUser(u){
-  curUser=u;role='visitor';canEdit=false;managers=[];
+  curUser=u;role='visitor';canEdit=false;managers=[];firstAdmins=true;
   if(unsubAdmins){unsubAdmins();unsubAdmins=null}
   const owner=String(window.OWNER_EMAIL||'').trim().toLowerCase();
   if(u&&u.emailVerified&&u.email){
@@ -795,7 +897,19 @@ async function onUser(u){
   }
   if(role==='owner'||role==='manager'){
     unsubAdmins=api.fs.onSnapshot(api.fs.collection(api.db,'admins'),snap=>{
-      managers=snap.docs.map(d=>({email:d.id,active:d.data().active===true,addedBy:d.data().addedBy||''}));
+      managers=snap.docs.map(d=>{
+        const x=d.data();let at=0;
+        try{at=x.addedAt&&x.addedAt.toMillis?x.addedAt.toMillis():Date.now()}catch(e){}
+        return {email:d.id,active:x.active===true,addedBy:x.addedBy||'',at:at};
+      });
+      if(role==='owner'&&!firstAdmins){
+        snap.docChanges().forEach(c=>{
+          const x=c.doc.data();
+          if(c.type==='added'&&!c.doc.metadata.hasPendingWrites&&x.addedBy&&x.addedBy!==ownerEmail())
+            toast(t('notifAdded').replace('{by}',x.addedBy).replace('{who}',c.doc.id),6000);
+        });
+      }
+      firstAdmins=false;
       renderAuth();
     },()=>{});
   }

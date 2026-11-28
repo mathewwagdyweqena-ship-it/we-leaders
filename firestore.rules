@@ -23,6 +23,8 @@ service cloud.firestore {
       allow create: if isOwner() || (
         isManager()
         && request.resource.data.keys().hasOnly(['email', 'active', 'addedBy', 'addedAt'])
+        && request.resource.data.keys().hasAll(['email', 'active', 'addedBy', 'addedAt'])
+        && request.resource.data.addedAt == request.time
         && request.resource.data.email == id
         && request.resource.data.active == true
         && request.resource.data.addedBy == myEmail()
