@@ -365,8 +365,8 @@ header .brand-logo{display:block;margin:0 auto 10px}
   <div class="adm-card">
     <h3 data-i18n="roleTitle">نظام الصلاحيات</h3>
     <ul>
-      <li data-i18n="ownerRole">المدير الرئيسي: أنت وحدك توقف حسابات المديرين أو تحذفها.</li>
-      <li data-i18n="managerRole">المدير: يضيف الطلاب والمحتوى ويعدّل، ويقدر يضيف مديرين جدد (ويوصل المدير الرئيسي إشعار)، لكن لا يوقف أو يحذف مديرين.</li>
+      <li data-i18n="ownerRole">المدير الرئيسي: صلاحيات كاملة، ولا يمكن لأي مدير إيقافه أو حذفه.</li>
+      <li data-i18n="managerRole">المدير: يتحكم في الطلاب والمحتوى والمديرين (يضيف ويوقف ويحذف)، ويوصل المدير الرئيسي إشعار بكل تغيير.</li>
       <li data-i18n="visitorRole">الزائر: مشاهدة فقط دون إضافة أو تعديل أو حذف.</li>
     </ul>
   </div>
@@ -452,8 +452,8 @@ guideReady:"الشرح جاهز للتشغيل.",
 adminTitle:"إدارة المنصة",
 securityNotice:"تنبيه مهم: هذه النسخة واجهة تجريبية فقط. صلاحيات المديرين الحقيقية وتسجيل الدخول الآمن ومشاركة البيانات بين الأجهزة تحتاج إلى خدمة خلفية وقاعدة بيانات. لا تضع كلمات مرور أو بيانات حساسة في هذا الملف.",
 roleTitle:"نظام الصلاحيات المطلوب",
-ownerRole:"المدير الرئيسي: أنت وحدك توقف حسابات المديرين أو تحذفها.",
-managerRole:"المدير: يضيف الطلاب والمحتوى ويعدّل، ويقدر يضيف مديرين جدد (ويوصل المدير الرئيسي إشعار)، لكن لا يوقف أو يحذف مديرين.",
+ownerRole:"المدير الرئيسي: صلاحيات كاملة، ولا يمكن لأي مدير إيقافه أو حذفه.",
+managerRole:"المدير: يتحكم في الطلاب والمحتوى والمديرين (يضيف ويوقف ويحذف)، ويوصل المدير الرئيسي إشعار بكل تغيير.",
 visitorRole:"الزائر: مشاهدة فقط دون إضافة أو تعديل أو حذف.",
 backendNote:"GitHub Pages يستضيف الواجهة فقط؛ لا يستطيع وحده حماية حسابات المديرين أو مزامنة البيانات بين الأجهزة. سنحتاج ربط قاعدة بيانات وتسجيل دخول موثوقين قبل استخدام المنصة فعلياً.",
 empty:"لا يوجد طلاب حتى الآن",
@@ -528,8 +528,8 @@ guideReady:"The guide is ready to play.",
 adminTitle:"Platform administration",
 securityNotice:"Important: This is a front-end prototype only. Real manager permissions, secure sign-in and shared data across devices require a backend service and database. Do not put passwords or sensitive data in this file.",
 roleTitle:"Required permission system",
-ownerRole:"Owner: only you can suspend or delete manager accounts.",
-managerRole:"Manager: can add students and content, edit data, and add new managers (the owner is notified), but cannot suspend or delete managers.",
+ownerRole:"Owner: full control; no manager can suspend or delete the owner.",
+managerRole:"Manager: full control of students, content and managers (add, suspend, delete); the owner is notified of every change.",
 visitorRole:"Visitor: view-only access with no adding, editing or deleting.",
 backendNote:"GitHub Pages hosts the front end only; it cannot securely protect manager accounts or sync data across devices by itself. A trusted database and sign-in are needed before real use.",
 empty:"No students yet",
@@ -562,7 +562,7 @@ role_owner:"المدير الرئيسي",role_manager:"مدير",role_visitor:"�
 mgrTitle:"إدارة المديرين",mgrEmailPh:"إيميلات المديرين (واحد في كل سطر أو مفصولة بفاصلة)",mgrAdd:"إضافة مدير",mgrNone:"لا يوجد مديرين بعد.",
 mgrActive:"نشط",mgrStopped:"موقوف",mgrStop:"إيقاف",mgrEnable:"تفعيل",
 confirmDel:"حذف هذا المدير؟",badEmail:"إيميل غير صحيح",
-mgrAdded:"تمت إضافة {n} مدير. يدخلوا بحساب جوجل بنفس الإيميل.",mgrFailed:"فشلت",mgrHint:"أسهل طريقة: كل مدرس يدخل بحساب جوجل (Gmail) بنفس الإيميل، من غير إنشاء حساب.",addedBy:"أضافه",admSub:"لوحة التحكم في الحسابات والصلاحيات",loginSub:"سجّل دخولك للوصول إلى لوحة الإدارة",orLabel:"أو",statTotal:"إجمالي المديرين",notifTitle:"إشعارات الإضافات",markRead:"تحديد الكل كمقروء",notifNone:"لا توجد إضافات من مديرين آخرين.",notifAdded:"{by} أضاف {who}"});
+mgrAdded:"تمت إضافة {n} مدير. يدخلوا بحساب جوجل بنفس الإيميل.",mgrFailed:"فشلت",mgrHint:"أسهل طريقة: كل مدرس يدخل بحساب جوجل (Gmail) بنفس الإيميل، من غير إنشاء حساب.",addedBy:"أضافه",admSub:"لوحة التحكم في الحسابات والصلاحيات",loginSub:"سجّل دخولك للوصول إلى لوحة الإدارة",orLabel:"أو",statTotal:"إجمالي المديرين",notifTitle:"إشعارات الإدارة",markRead:"تحديد الكل كمقروء",notifNone:"لا توجد تغييرات من مديرين آخرين.",notifAdded:"{by} أضاف {who}",notifSuspend:"{by} أوقف {who}",notifEnable:"{by} فعّل {who}",notifDelete:"{by} حذف {who}"});
 Object.assign(translations.en,{distributed:"Students distributed across groups",
 authTitle:"Admin sign-in",
 authOffMsg:"Demo mode: the site is not connected to a database yet, so data is saved in this browser only.",
@@ -581,10 +581,10 @@ role_owner:"Owner",role_manager:"Manager",role_visitor:"Visitor (view only)",
 mgrTitle:"Manage managers",mgrEmailPh:"Manager emails (one per line or comma-separated)",mgrAdd:"Add manager",mgrNone:"No managers yet.",
 mgrActive:"Active",mgrStopped:"Suspended",mgrStop:"Suspend",mgrEnable:"Enable",
 confirmDel:"Delete this manager?",badEmail:"Invalid email",
-mgrAdded:"{n} manager(s) added. They can sign in with Google using the same email.",mgrFailed:"failed",mgrHint:"Easiest: each teacher signs in with their Google (Gmail) account using the same email, no sign-up needed.",addedBy:"added by",admSub:"Accounts and permissions control panel",loginSub:"Sign in to access the admin panel",orLabel:"or",statTotal:"Total managers",notifTitle:"Additions alerts",markRead:"Mark all as read",notifNone:"No additions by other managers.",notifAdded:"{by} added {who}"});
+mgrAdded:"{n} manager(s) added. They can sign in with Google using the same email.",mgrFailed:"failed",mgrHint:"Easiest: each teacher signs in with their Google (Gmail) account using the same email, no sign-up needed.",addedBy:"added by",admSub:"Accounts and permissions control panel",loginSub:"Sign in to access the admin panel",orLabel:"or",statTotal:"Total managers",notifTitle:"Admin alerts",markRead:"Mark all as read",notifNone:"No changes by other managers.",notifAdded:"{by} added {who}",notifSuspend:"{by} suspended {who}",notifEnable:"{by} re-enabled {who}",notifDelete:"{by} deleted {who}"});
 
 const cloud=!!(window.FB_CONFIG&&window.FB_CONFIG.apiKey);
-let firstAdmins=true,canEdit=!cloud,role='visitor',curUser=null,managers=[],authMsg='',unsubAdmins=null;
+let logs=[],unsubLog=null,firstLog=true,firstAdmins=true,canEdit=!cloud,role='visitor',curUser=null,managers=[],authMsg='',unsubAdmins=null;
 const api={ready:false};
 let lang='ar';
 let students=[];
@@ -824,12 +824,18 @@ $('studentList').addEventListener('click',function(e){
 function ownerEmail(){return String(window.OWNER_EMAIL||'').trim().toLowerCase()}
 function fmtTime(ms){try{return new Date(ms).toLocaleString(lang==='ar'?'ar-EG':'en-GB',{dateStyle:'medium',timeStyle:'short'})}catch(e){return ''}}
 function seenAt(){try{return Number(localStorage.getItem('weSeen')||0)}catch(e){return 0}}
+function logKey(type){return type==='suspend'?'notifSuspend':type==='enable'?'notifEnable':'notifDelete'}
+function feed(){
+  const items=othersAdds().map(n=>({key:'notifAdded',by:n.addedBy,who:n.email,at:n.at}));
+  logs.forEach(l=>items.push({key:logKey(l.type),by:l.by,who:l.target,at:l.at}));
+  return items.sort((a,b)=>b.at-a.at);
+}
 function othersAdds(){
   const owner=ownerEmail();
   return managers.filter(m=>m.addedBy&&m.addedBy!==owner).sort((a,b)=>b.at-a.at);
 }
 function markNotifs(){
-  const mx=Math.max(0,...othersAdds().map(n=>n.at));
+  const mx=Math.max(0,...feed().map(n=>n.at));
   try{localStorage.setItem('weSeen',String(mx))}catch(e){}
   renderAuth();
 }
@@ -857,7 +863,7 @@ function renderAuth(){
   $('stActive').textContent=managers.filter(m=>m.active).length;
   $('stStopped').textContent=managers.filter(m=>!m.active).length;
 
-  const nf=role==='owner'?othersAdds():[];
+  const nf=role==='owner'?feed():[];
   const seen=seenAt();
   const unread=nf.filter(n=>n.at>seen).length;
   $('navBadge').textContent=unread;
@@ -865,8 +871,8 @@ function renderAuth(){
   $('notifCount').textContent=unread;
   $('notifCount').classList.toggle('hidden',!unread);
   $('notifList').innerHTML=nf.length?nf.map(n=>
-    '<div class="notif'+(n.at>seen?' unread':'')+'"><div class="avatar sm">'+esc(String(n.addedBy).charAt(0).toUpperCase())+'</div>'+
-    '<div><div>'+esc(t('notifAdded')).replace('{by}','<b>'+esc(n.addedBy)+'</b>').replace('{who}','<b>'+esc(n.email)+'</b>')+'</div>'+
+    '<div class="notif'+(n.at>seen?' unread':'')+'"><div class="avatar sm">'+esc(String(n.by).charAt(0).toUpperCase())+'</div>'+
+    '<div><div>'+esc(t(n.key)).replace('{by}','<b>'+esc(n.by)+'</b>').replace('{who}','<b>'+esc(n.who)+'</b>')+'</div>'+
     '<div class="muted small">'+esc(fmtTime(n.at))+'</div></div></div>'
   ).join(''):'<p class="muted">'+esc(t('notifNone'))+'</p>';
 
@@ -874,7 +880,7 @@ function renderAuth(){
     '<div class="mgr-row"><div class="info"><div class="avatar sm">'+esc(String(m.email).charAt(0).toUpperCase())+'</div>'+
     '<div><strong>'+esc(m.email)+'</strong> <span class="badge">'+esc(t(m.active?'mgrActive':'mgrStopped'))+'</span>'+
     (m.addedBy?'<div class="muted small">'+esc(t('addedBy'))+' '+esc(m.addedBy)+(m.at?' · '+esc(fmtTime(m.at)):'')+'</div>':'')+'</div></div>'+
-    (role==='owner'?'<div class="row"><button class="secondary" data-mgr-toggle="'+esc(m.email)+'">'+esc(t(m.active?'mgrStop':'mgrEnable'))+'</button>'+
+    (((role==='owner'||role==='manager')&&curUser&&String(curUser.email).toLowerCase()!==m.email)?'<div class="row"><button class="secondary" data-mgr-toggle="'+esc(m.email)+'">'+esc(t(m.active?'mgrStop':'mgrEnable'))+'</button>'+
     '<button class="danger" data-mgr-del="'+esc(m.email)+'">'+esc(t('delete'))+'</button></div>':'')+'</div>'
   ).join(''):'<p class="muted">'+esc(t('mgrNone'))+'</p>';
 }
@@ -882,8 +888,9 @@ function renderAuth(){
 function authErr(e){authMsg=t('authError')+' ('+((e&&(e.code||e.message))||'')+')';renderAuth()}
 
 async function onUser(u){
-  curUser=u;role='visitor';canEdit=false;managers=[];firstAdmins=true;
+  curUser=u;role='visitor';canEdit=false;managers=[];logs=[];firstAdmins=true;firstLog=true;
   if(unsubAdmins){unsubAdmins();unsubAdmins=null}
+  if(unsubLog){unsubLog();unsubLog=null}
   const owner=String(window.OWNER_EMAIL||'').trim().toLowerCase();
   if(u&&u.emailVerified&&u.email){
     const em=u.email.toLowerCase();
@@ -910,6 +917,24 @@ async function onUser(u){
         });
       }
       firstAdmins=false;
+      renderAuth();
+    },()=>{});
+  }
+  if(role==='owner'){
+    unsubLog=api.fs.onSnapshot(api.fs.collection(api.db,'log'),snap=>{
+      logs=snap.docs.map(d=>{
+        const x=d.data();let at=0;
+        try{at=x.at&&x.at.toMillis?x.at.toMillis():Date.now()}catch(e){}
+        return {type:x.type,target:x.target||'',by:x.by||'',at:at};
+      });
+      if(!firstLog){
+        snap.docChanges().forEach(c=>{
+          const x=c.doc.data();
+          if(c.type==='added'&&!c.doc.metadata.hasPendingWrites)
+            toast(t(logKey(x.type)).replace('{by}',x.by).replace('{who}',x.target),6000);
+        });
+      }
+      firstLog=false;
       renderAuth();
     },()=>{});
   }
@@ -976,15 +1001,27 @@ async function addManager(){
   authMsg=t('mgrAdded').replace('{n}',ok)+(bad?' ('+bad+' '+t('mgrFailed')+')':'');
   renderAuth();
 }
+async function addLog(type,target){
+  if(role!=='manager'||!curUser)return;
+  try{
+    await api.fs.addDoc(api.fs.collection(api.db,'log'),{type:type,target:target,by:String(curUser.email).toLowerCase(),at:api.fs.serverTimestamp()});
+  }catch(e){}
+}
 $('mgrList').addEventListener('click',async function(e){
-  if(!api.ready||role!=='owner')return;
+  if(!api.ready||(role!=='owner'&&role!=='manager')||!curUser)return;
   const tg=e.target.closest('[data-mgr-toggle]'),dl=e.target.closest('[data-mgr-del]');
+  const me=String(curUser.email).toLowerCase();
   try{
     if(tg){
       const em=tg.getAttribute('data-mgr-toggle'),m=managers.find(x=>x.email===em);
-      await api.fs.setDoc(api.fs.doc(api.db,'admins',em),{email:em,active:!(m&&m.active)},{merge:true});
-    }else if(dl&&confirm(t('confirmDel'))){
-      await api.fs.deleteDoc(api.fs.doc(api.db,'admins',dl.getAttribute('data-mgr-del')));
+      if(em===me||!m)return;
+      await api.fs.updateDoc(api.fs.doc(api.db,'admins',em),{active:!m.active});
+      await addLog(m.active?'suspend':'enable',em);
+    }else if(dl){
+      const em=dl.getAttribute('data-mgr-del');
+      if(em===me||!confirm(t('confirmDel')))return;
+      await api.fs.deleteDoc(api.fs.doc(api.db,'admins',em));
+      await addLog('delete',em);
     }
   }catch(err){authErr(err)}
 });

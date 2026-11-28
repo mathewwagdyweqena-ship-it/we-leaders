@@ -29,7 +29,24 @@ service cloud.firestore {
         && request.resource.data.active == true
         && request.resource.data.addedBy == myEmail()
       );
-      allow update, delete: if isOwner();
+      // المدير يقدر يوقف/يفعّل أو يحذف مديرين آخرين (مش نفسه)، لكن ما يقدرش يعدّل غير حالة النشاط
+      allow update: if isOwner() || (
+        isManager()
+        && id != myEmail()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['active'])
+      );
+      allow delete: if isOwner() || (isManager() && id != myEmail());
+    }
+
+    // سجل تغييرات المديرين (إيقاف/تفعيل/حذف): المدير الرئيسي فقط يقرأه
+    match /log/{id} {
+      allow read, delete: if isOwner();
+      allow create: if isManager()
+        && request.resource.data.keys().hasOnly(['type', 'target', 'by', 'at'])
+        && request.resource.data.keys().hasAll(['type', 'target', 'by', 'at'])
+        && request.resource.data.by == myEmail()
+        && request.resource.data.at == request.time
+        && request.resource.data.type in ['suspend', 'enable', 'delete'];
     }
 
     // بيانات المنصة: الكل يشاهد، المدير الرئيسي والمديرين فقط يعدّلون
