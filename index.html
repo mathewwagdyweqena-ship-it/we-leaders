@@ -35,7 +35,7 @@ p,.muted{color:var(--muted);line-height:1.7}
 .card{background:linear-gradient(135deg,rgba(105,72,151,.48),rgba(32,112,82,.48));border:1px solid var(--line);border-radius:15px;padding:16px;margin:9px 0}
 .stat{font-size:32px;font-weight:bold;color:#fff}
 label{display:block;margin:8px 0 4px;color:#e8e0f5}
-input,select{width:100%;padding:12px;margin:5px 0 12px;border:1px solid #77708e;border-radius:10px;background:#211e39;color:white;font-size:15px}
+input,select,textarea{width:100%;font-family:inherit;padding:12px;margin:5px 0 12px;border:1px solid #77708e;border-radius:10px;background:#211e39;color:white;font-size:15px}
 input::placeholder{color:#b9b0ca}
 .student{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:rgba(115,83,166,.25);border-inline-start:5px solid #a47be4;padding:13px;border-radius:12px;margin:9px 0}
 .student.girl{border-inline-start-color:#55c99a;background:rgba(35,125,88,.2)}
@@ -284,7 +284,8 @@ footer{text-align:center;padding:25px;color:#e0d8ee}
 
   <div class="card hidden" id="mgrPanel">
     <h3 data-i18n="mgrTitle">إدارة المديرين</h3>
-    <input id="mgrEmail" type="email" data-placeholder="mgrEmailPh" placeholder="إيميل المدير الجديد">
+    <textarea id="mgrEmail" rows="3" dir="ltr" data-placeholder="mgrEmailPh" placeholder="إيميلات المديرين (واحد في كل سطر أو مفصولة بفاصلة)"></textarea>
+    <p class="muted" data-i18n="mgrHint">أسهل طريقة: كل مدرس يدخل بحساب جوجل (Gmail) بنفس الإيميل، من غير إنشاء حساب.</p>
     <button onclick="addManager()" data-i18n="mgrAdd">إضافة مدير</button>
     <div id="mgrList"></div>
   </div>
@@ -490,10 +491,10 @@ cloudFail:"تعذر الاتصال بقاعدة البيانات. الصفحة �
 viewOnly:"الصفحة للمشاهدة فقط. سجّل دخول كمدير للتعديل.",
 saveFail:"تعذر حفظ البيانات. تأكد من صلاحياتك.",
 role_owner:"المدير الرئيسي",role_manager:"مدير",role_visitor:"زائر (مشاهدة فقط)",
-mgrTitle:"إدارة المديرين",mgrEmailPh:"إيميل المدير الجديد",mgrAdd:"إضافة مدير",mgrNone:"لا يوجد مديرين بعد.",
+mgrTitle:"إدارة المديرين",mgrEmailPh:"إيميلات المديرين (واحد في كل سطر أو مفصولة بفاصلة)",mgrAdd:"إضافة مدير",mgrNone:"لا يوجد مديرين بعد.",
 mgrActive:"نشط",mgrStopped:"موقوف",mgrStop:"إيقاف",mgrEnable:"تفعيل",
 confirmDel:"حذف هذا المدير؟",badEmail:"إيميل غير صحيح",
-mgrAdded:"تمت إضافة المدير. لازم يسجّل بنفس الإيميل ويفعّله.",addedBy:"أضافه"});
+mgrAdded:"تمت إضافة {n} مدير. يدخلوا بحساب جوجل بنفس الإيميل.",mgrFailed:"فشلت",mgrHint:"أسهل طريقة: كل مدرس يدخل بحساب جوجل (Gmail) بنفس الإيميل، من غير إنشاء حساب.",addedBy:"أضافه"});
 Object.assign(translations.en,{distributed:"Students distributed across groups",
 authTitle:"Admin sign-in",
 authOffMsg:"Demo mode: the site is not connected to a database yet, so data is saved in this browser only.",
@@ -509,10 +510,10 @@ cloudFail:"Could not reach the database. This page is view-only.",
 viewOnly:"View only. Sign in as a manager to edit.",
 saveFail:"Could not save data. Check your permissions.",
 role_owner:"Owner",role_manager:"Manager",role_visitor:"Visitor (view only)",
-mgrTitle:"Manage managers",mgrEmailPh:"New manager email",mgrAdd:"Add manager",mgrNone:"No managers yet.",
+mgrTitle:"Manage managers",mgrEmailPh:"Manager emails (one per line or comma-separated)",mgrAdd:"Add manager",mgrNone:"No managers yet.",
 mgrActive:"Active",mgrStopped:"Suspended",mgrStop:"Suspend",mgrEnable:"Enable",
 confirmDel:"Delete this manager?",badEmail:"Invalid email",
-mgrAdded:"Manager added. They must sign up with the same email and verify it.",addedBy:"added by"});
+mgrAdded:"{n} manager(s) added. They can sign in with Google using the same email.",mgrFailed:"failed",mgrHint:"Easiest: each teacher signs in with their Google (Gmail) account using the same email, no sign-up needed.",addedBy:"added by"});
 
 const cloud=!!(window.FB_CONFIG&&window.FB_CONFIG.apiKey);
 let canEdit=!cloud,role='visitor',curUser=null,managers=[],authMsg='',unsubAdmins=null;
@@ -846,12 +847,20 @@ async function authLogout(){
 }
 async function addManager(){
   if(!api.ready||(role!=='owner'&&role!=='manager')||!curUser)return;
-  const em=$('mgrEmail').value.trim().toLowerCase();
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){authMsg=t('badEmail');renderAuth();return}
-  try{
-    await api.fs.setDoc(api.fs.doc(api.db,'admins',em),{email:em,active:true,addedBy:String(curUser.email).toLowerCase(),addedAt:api.fs.serverTimestamp()});
-    $('mgrEmail').value='';authMsg=t('mgrAdded');renderAuth();
-  }catch(e){authErr(e)}
+  const re=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const all=$('mgrEmail').value.toLowerCase().split(/[\s,;،]+/).filter(Boolean);
+  const list=[...new Set(all)];
+  if(!list.length||list.some(e=>!re.test(e))){authMsg=t('badEmail');renderAuth();return}
+  const me=String(curUser.email).toLowerCase();
+  const fresh=list.filter(e=>!managers.some(m=>m.email===e));
+  const res=await Promise.allSettled(fresh.map(em=>
+    api.fs.setDoc(api.fs.doc(api.db,'admins',em),{email:em,active:true,addedBy:me,addedAt:api.fs.serverTimestamp()})
+  ));
+  const ok=res.filter(r=>r.status==='fulfilled').length;
+  const bad=res.length-ok;
+  if(ok)$('mgrEmail').value='';
+  authMsg=t('mgrAdded').replace('{n}',ok)+(bad?' ('+bad+' '+t('mgrFailed')+')':'');
+  renderAuth();
 }
 $('mgrList').addEventListener('click',async function(e){
   if(!api.ready||role!=='owner')return;
