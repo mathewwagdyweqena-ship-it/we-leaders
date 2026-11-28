@@ -40,6 +40,10 @@ input::placeholder{color:#b9b0ca}
 .student{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:rgba(115,83,166,.25);border-inline-start:5px solid #a47be4;padding:13px;border-radius:12px;margin:9px 0}
 .student.girl{border-inline-start-color:#55c99a;background:rgba(35,125,88,.2)}
 .hidden{display:none!important}
+.view-only .edit-only{display:none!important}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row button{margin:0}
+#authMsg{color:#ffe9b7;min-height:22px}
 .badge{display:inline-block;padding:4px 9px;border-radius:20px;background:#27694f;color:#e6fff2;font-size:12px}
 footer{text-align:center;padding:25px;color:#e0d8ee}
 .lang-switch{min-width:110px}
@@ -122,6 +126,7 @@ footer{text-align:center;padding:25px;color:#e0d8ee}
 </section>
 
 <section id="students" class="hidden">
+  <div class="edit-only">
   <h2 data-i18n="addStudent">إضافة طالب جديد</h2>
   <div class="grid">
     <div>
@@ -154,6 +159,7 @@ footer{text-align:center;padding:25px;color:#e0d8ee}
     </div>
   </div>
   <button onclick="addStudent()" data-i18n="add">إضافة الطالب</button>
+  </div>
   <h2 data-i18n="studentList">قائمة الطلاب</h2>
   <div id="studentList"></div>
 </section>
@@ -161,7 +167,7 @@ footer{text-align:center;padding:25px;color:#e0d8ee}
 <section id="groups" class="hidden">
   <h2 data-i18n="groupTitle">تنظيم المجموعات</h2>
   <p data-i18n="groupDesc">وزّع الطلاب المسجلين على أربع مجموعات بالتساوي مع مراعاة النوع.</p>
-  <button onclick="randomize()" data-i18n="distribute">توزيع الطلاب تلقائياً</button>
+  <button class="edit-only" onclick="randomize()" data-i18n="distribute">توزيع الطلاب تلقائياً</button>
   <div id="groupList"></div>
 </section>
 
@@ -179,6 +185,7 @@ footer{text-align:center;padding:25px;color:#e0d8ee}
 <section id="radio" class="hidden">
   <h2 data-i18n="radioTitle">تنظيم الإذاعة المدرسية</h2>
 
+  <div class="edit-only">
   <label data-i18n="radioLead">اسم الطالب الأول في الإذاعة</label>
   <input id="radioName" data-placeholder="radioPlaceholder" placeholder="اسم الطالب الأول">
 
@@ -202,6 +209,7 @@ footer{text-align:center;padding:25px;color:#e0d8ee}
   </select>
 
   <button onclick="saveRadio()" data-i18n="save">حفظ</button>
+  </div>
   <div id="radioResult" class="card" data-i18n="noRadio">لم يتم تحديد المسؤول بعد.</div>
 </section>
 
@@ -248,7 +256,40 @@ footer{text-align:center;padding:25px;color:#e0d8ee}
 <section id="admin" class="hidden">
   <h2 data-i18n="adminTitle">إدارة المنصة</h2>
 
-  <div class="notice" data-i18n="securityNotice">
+  <div class="card" id="authBox">
+    <h3 data-i18n="authTitle">تسجيل دخول الإدارة</h3>
+    <div id="authOff" class="notice" data-i18n="authOffMsg">الوضع التجريبي: الموقع غير مربوط بقاعدة بيانات بعد، فالبيانات محفوظة في هذا المتصفح فقط.</div>
+
+    <div id="authLogin" class="hidden">
+      <input id="authEmail" type="email" autocomplete="username" data-placeholder="authEmail" placeholder="الإيميل">
+      <input id="authPass" type="password" autocomplete="current-password" data-placeholder="authPass" placeholder="الرقم السري">
+      <div class="row">
+        <button onclick="authLogin()" data-i18n="authLoginBtn">دخول</button>
+        <button class="secondary" onclick="authGoogle()" data-i18n="authGoogleBtn">الدخول بحساب جوجل</button>
+        <button class="secondary" onclick="authSignup()" data-i18n="authSignupBtn">إنشاء حساب جديد</button>
+        <button class="secondary" onclick="authReset()" data-i18n="authResetBtn">نسيت الرقم السري</button>
+      </div>
+    </div>
+
+    <div id="authIn" class="hidden">
+      <p><span data-i18n="signedAs">مسجّل بـ</span> <strong id="authWho"></strong> — <span class="badge" id="authRole"></span></p>
+      <div class="row">
+        <button class="secondary" onclick="authLogout()" data-i18n="authLogoutBtn">تسجيل خروج</button>
+        <button id="resendBtn" class="secondary hidden" onclick="authResend()" data-i18n="authResendBtn">إعادة إرسال رسالة التفعيل</button>
+      </div>
+    </div>
+
+    <div id="authMsg" role="status"></div>
+  </div>
+
+  <div class="card hidden" id="mgrPanel">
+    <h3 data-i18n="mgrTitle">إدارة المديرين</h3>
+    <input id="mgrEmail" type="email" data-placeholder="mgrEmailPh" placeholder="إيميل المدير الجديد">
+    <button onclick="addManager()" data-i18n="mgrAdd">إضافة مدير</button>
+    <div id="mgrList"></div>
+  </div>
+
+  <div class="notice" id="demoNotice" data-i18n="securityNotice">
     تنبيه مهم: هذه النسخة واجهة تجريبية فقط. صلاحيات المديرين الحقيقية وتسجيل الدخول الآمن ومشاركة البيانات بين الأجهزة تحتاج إلى خدمة خلفية وقاعدة بيانات. لا تضع كلمات مرور أو بيانات حساسة في هذا الملف.
   </div>
 
@@ -261,11 +302,17 @@ footer{text-align:center;padding:25px;color:#e0d8ee}
     </ul>
   </div>
 
-  <p data-i18n="backendNote">GitHub Pages يستضيف الواجهة فقط؛ لا يستطيع وحده حماية حسابات المديرين أو مزامنة البيانات بين الأجهزة. سنحتاج ربط قاعدة بيانات وتسجيل دخول موثوقين قبل استخدام المنصة فعلياً.</p>
+  <p id="backendNoteP" data-i18n="backendNote">GitHub Pages يستضيف الواجهة فقط؛ لا يستطيع وحده حماية حسابات المديرين أو مزامنة البيانات بين الأجهزة. سنحتاج ربط قاعدة بيانات وتسجيل دخول موثوقين قبل استخدام المنصة فعلياً.</p>
 </section>
 
 </main>
 
+<script>
+/* ===== إعدادات Firebase (اتركها null لتشغيل الوضع التجريبي المحلي) =====
+   بعد إنشاء مشروع Firebase ضع هنا الإعدادات ومعاها إيميل المدير الرئيسي. */
+window.FB_CONFIG=null;
+window.OWNER_EMAIL='';
+</script>
 <script>
 const translations={
 ar:{
@@ -421,9 +468,48 @@ guideStep3:"Step 3: Everyone follows the school order and the supervisor's instr
 }
 };
 
-Object.assign(translations.ar,{distributed:"تم توزيع الطلاب على المجموعات"});
-Object.assign(translations.en,{distributed:"Students distributed across groups"});
+Object.assign(translations.ar,{distributed:"تم توزيع الطلاب على المجموعات",
+authTitle:"تسجيل دخول الإدارة",
+authOffMsg:"الوضع التجريبي: الموقع غير مربوط بقاعدة بيانات بعد، فالبيانات محفوظة في هذا المتصفح فقط.",
+authEmail:"الإيميل",authPass:"الرقم السري",
+authLoginBtn:"دخول",authGoogleBtn:"الدخول بحساب جوجل",authSignupBtn:"إنشاء حساب جديد",authResetBtn:"نسيت الرقم السري",
+authLogoutBtn:"تسجيل خروج",authResendBtn:"إعادة إرسال رسالة التفعيل",signedAs:"مسجّل بـ",
+authFill:"اكتب الإيميل والرقم السري",authError:"حدث خطأ",
+verifySent:"تم إرسال رسالة تفعيل على إيميلك. فعّله ثم سجّل دخول.",
+verifyNeeded:"لازم تفعّل الإيميل أولاً (شوف رسالة التفعيل).",
+notAllowed:"هذا الإيميل غير مضاف كمدير، تقدر تشاهد فقط.",
+resetSent:"تم إرسال رابط تغيير الرقم السري على الإيميل.",
+cloudFail:"تعذر الاتصال بقاعدة البيانات. الصفحة للمشاهدة فقط.",
+viewOnly:"الصفحة للمشاهدة فقط. سجّل دخول كمدير للتعديل.",
+saveFail:"تعذر حفظ البيانات. تأكد من صلاحياتك.",
+role_owner:"المدير الرئيسي",role_manager:"مدير",role_visitor:"زائر (مشاهدة فقط)",
+mgrTitle:"إدارة المديرين",mgrEmailPh:"إيميل المدير الجديد",mgrAdd:"إضافة مدير",mgrNone:"لا يوجد مديرين بعد.",
+mgrActive:"نشط",mgrStopped:"موقوف",mgrStop:"إيقاف",mgrEnable:"تفعيل",
+confirmDel:"حذف هذا المدير؟",badEmail:"إيميل غير صحيح",
+mgrAdded:"تمت إضافة المدير. لازم يسجّل بنفس الإيميل ويفعّله."});
+Object.assign(translations.en,{distributed:"Students distributed across groups",
+authTitle:"Admin sign-in",
+authOffMsg:"Demo mode: the site is not connected to a database yet, so data is saved in this browser only.",
+authEmail:"Email",authPass:"Password",
+authLoginBtn:"Sign in",authGoogleBtn:"Sign in with Google",authSignupBtn:"Create account",authResetBtn:"Forgot password",
+authLogoutBtn:"Sign out",authResendBtn:"Resend verification email",signedAs:"Signed in as",
+authFill:"Enter email and password",authError:"Something went wrong",
+verifySent:"A verification email was sent. Verify it, then sign in.",
+verifyNeeded:"Please verify your email first (check the verification message).",
+notAllowed:"This email is not added as a manager. View only.",
+resetSent:"A password reset link was sent to the email.",
+cloudFail:"Could not reach the database. This page is view-only.",
+viewOnly:"View only. Sign in as a manager to edit.",
+saveFail:"Could not save data. Check your permissions.",
+role_owner:"Owner",role_manager:"Manager",role_visitor:"Visitor (view only)",
+mgrTitle:"Manage managers",mgrEmailPh:"New manager email",mgrAdd:"Add manager",mgrNone:"No managers yet.",
+mgrActive:"Active",mgrStopped:"Suspended",mgrStop:"Suspend",mgrEnable:"Enable",
+confirmDel:"Delete this manager?",badEmail:"Invalid email",
+mgrAdded:"Manager added. They must sign up with the same email and verify it."});
 
+const cloud=!!(window.FB_CONFIG&&window.FB_CONFIG.apiKey);
+let canEdit=!cloud,role='visitor',curUser=null,managers=[],authMsg='',unsubAdmins=null;
+const api={ready:false};
 let lang='ar';
 let students=[];
 let radio={n1:'',g1:'1',n2:'',g2:'1'};
@@ -443,14 +529,27 @@ function load(){
   try{
     const d=JSON.parse(localStorage.getItem(KEY)||'null');
     if(d){
-      students=Array.isArray(d.students)?d.students:[];
-      radio=Object.assign(radio,d.radio||{});
+      if(!cloud){
+        students=Array.isArray(d.students)?d.students:[];
+        radio=Object.assign(radio,d.radio||{});
+      }
       if(d.lang==='en')lang='en';
     }
   }catch(e){}
 }
+function saveLocal(){
+  try{localStorage.setItem(KEY,JSON.stringify(cloud?{lang}:{students,radio,lang}))}catch(e){}
+}
 function save(){
-  try{localStorage.setItem(KEY,JSON.stringify({students,radio,lang}))}catch(e){}
+  saveLocal();
+  if(cloud&&canEdit&&api.ready){
+    api.fs.setDoc(api.fs.doc(api.db,'data','main'),{students,radio,updatedAt:api.fs.serverTimestamp()})
+      .catch(()=>toast(t('saveFail')));
+  }
+}
+function allowed(){
+  if(cloud&&!canEdit){toast(t('viewOnly'));return false}
+  return true;
 }
 
 function toast(msg){
@@ -479,12 +578,13 @@ function applyLang(){
 
 function toggleLanguage(){
   lang=lang==='ar'?'en':'ar';
-  save();
+  saveLocal();
   applyLang();
   renderAll();
 }
 
 function addStudent(){
+  if(!allowed())return;
   const name=$('name').value.trim();
   if(!name){toast(t('writeName'));$('name').focus();return}
   students.push({
@@ -501,6 +601,7 @@ function addStudent(){
 }
 
 function deleteStudent(id){
+  if(!allowed())return;
   students=students.filter(s=>s.id!==id);
   save();
   renderAll();
@@ -515,6 +616,7 @@ function shuffle(a){
 }
 
 function randomize(){
+  if(!allowed())return;
   if(!students.length){toast(t('empty'));return}
   let c=0;
   ['boy','girl'].forEach(g=>{
@@ -526,6 +628,7 @@ function randomize(){
 }
 
 function saveRadio(){
+  if(!allowed())return;
   radio={
     n1:$('radioName').value.trim(),g1:$('radioGroup').value,
     n2:$('radioName2').value.trim(),g2:$('radioGroup2').value
@@ -544,7 +647,7 @@ function renderStudents(){
     '<span class="badge">'+esc(gradeNames[lang][s.grade]||'')+'</span> '+
     '<span class="badge">'+esc(groupOf(s.group))+'</span> '+
     '<span class="badge">'+esc(t(s.gender==='girl'?'girl':'boy'))+'</span></div>'+
-    '<button class="danger" data-del="'+esc(s.id)+'">'+esc(t('delete'))+'</button></div>'
+    '<button class="danger edit-only" data-del="'+esc(s.id)+'">'+esc(t('delete'))+'</button></div>'
   ).join('');
 }
 
@@ -610,6 +713,7 @@ function renderAll(){
   renderGroups();
   renderParade();
   renderRadio();
+  renderAuth();
 }
 
 function playGuide(){
@@ -640,9 +744,145 @@ $('studentList').addEventListener('click',function(e){
   if(b)deleteStudent(b.getAttribute('data-del'));
 });
 
+/* ===== تسجيل الدخول وإدارة المديرين ===== */
+function renderAuth(){
+  document.body.classList.toggle('view-only',cloud&&!canEdit);
+  const off=$('authOff');
+  if(!off)return;
+  off.classList.toggle('hidden',cloud);
+  $('demoNotice').classList.toggle('hidden',cloud);
+  $('backendNoteP').classList.toggle('hidden',cloud);
+  $('authLogin').classList.toggle('hidden',!cloud||!!curUser);
+  $('authIn').classList.toggle('hidden',!cloud||!curUser);
+  $('mgrPanel').classList.toggle('hidden',role!=='owner');
+  $('authMsg').textContent=authMsg;
+  if(curUser){
+    $('authWho').textContent=curUser.email||'';
+    $('authRole').textContent=t('role_'+role);
+    $('resendBtn').classList.toggle('hidden',!!curUser.emailVerified);
+  }
+  $('mgrList').innerHTML=managers.length?managers.map(m=>
+    '<div class="student"><div><strong>'+esc(m.email)+'</strong> <span class="badge">'+esc(t(m.active?'mgrActive':'mgrStopped'))+'</span></div>'+
+    '<div class="row"><button class="secondary" data-mgr-toggle="'+esc(m.email)+'">'+esc(t(m.active?'mgrStop':'mgrEnable'))+'</button>'+
+    '<button class="danger" data-mgr-del="'+esc(m.email)+'">'+esc(t('delete'))+'</button></div></div>'
+  ).join(''):'<p class="muted">'+esc(t('mgrNone'))+'</p>';
+}
+
+function authErr(e){authMsg=t('authError')+' ('+((e&&(e.code||e.message))||'')+')';renderAuth()}
+
+async function onUser(u){
+  curUser=u;role='visitor';canEdit=false;managers=[];
+  if(unsubAdmins){unsubAdmins();unsubAdmins=null}
+  const owner=String(window.OWNER_EMAIL||'').trim().toLowerCase();
+  if(u&&u.emailVerified&&u.email){
+    const em=u.email.toLowerCase();
+    if(owner&&em===owner){role='owner';canEdit=true}
+    else{
+      try{
+        const s=await api.fs.getDoc(api.fs.doc(api.db,'admins',em));
+        if(s.exists()&&s.data().active===true){role='manager';canEdit=true}
+      }catch(e){}
+    }
+  }
+  if(role==='owner'){
+    unsubAdmins=api.fs.onSnapshot(api.fs.collection(api.db,'admins'),snap=>{
+      managers=snap.docs.map(d=>({email:d.id,active:d.data().active===true}));
+      renderAuth();
+    },()=>{});
+  }
+  renderAll();
+}
+
+async function afterAuth(u){
+  try{await u.reload();await u.getIdToken(true)}catch(e){}
+  await onUser(api.auth.currentUser);
+  if(role==='visitor')authMsg=t(api.auth.currentUser&&api.auth.currentUser.emailVerified?'notAllowed':'verifyNeeded');
+  else authMsg='';
+  renderAuth();
+}
+
+async function authLogin(){
+  if(!api.ready)return;
+  const em=$('authEmail').value.trim(),pw=$('authPass').value;
+  if(!em||!pw){authMsg=t('authFill');renderAuth();return}
+  try{const c=await api.au.signInWithEmailAndPassword(api.auth,em,pw);await afterAuth(c.user)}catch(e){authErr(e)}
+}
+async function authGoogle(){
+  if(!api.ready)return;
+  try{const c=await api.au.signInWithPopup(api.auth,new api.au.GoogleAuthProvider());await afterAuth(c.user)}catch(e){authErr(e)}
+}
+async function authSignup(){
+  if(!api.ready)return;
+  const em=$('authEmail').value.trim(),pw=$('authPass').value;
+  if(!em||!pw){authMsg=t('authFill');renderAuth();return}
+  try{
+    const c=await api.au.createUserWithEmailAndPassword(api.auth,em,pw);
+    await api.au.sendEmailVerification(c.user);
+    await onUser(c.user);
+    authMsg=t('verifySent');renderAuth();
+  }catch(e){authErr(e)}
+}
+async function authReset(){
+  if(!api.ready)return;
+  const em=$('authEmail').value.trim();
+  if(!em){authMsg=t('authFill');renderAuth();return}
+  try{await api.au.sendPasswordResetEmail(api.auth,em);authMsg=t('resetSent');renderAuth()}catch(e){authErr(e)}
+}
+async function authResend(){
+  if(!api.ready||!curUser)return;
+  try{await api.au.sendEmailVerification(curUser);authMsg=t('verifySent');renderAuth()}catch(e){authErr(e)}
+}
+async function authLogout(){
+  if(!api.ready)return;
+  try{await api.au.signOut(api.auth);authMsg='';renderAuth()}catch(e){authErr(e)}
+}
+async function addManager(){
+  if(!api.ready||role!=='owner')return;
+  const em=$('mgrEmail').value.trim().toLowerCase();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){authMsg=t('badEmail');renderAuth();return}
+  try{
+    await api.fs.setDoc(api.fs.doc(api.db,'admins',em),{email:em,active:true,addedAt:api.fs.serverTimestamp()});
+    $('mgrEmail').value='';authMsg=t('mgrAdded');renderAuth();
+  }catch(e){authErr(e)}
+}
+$('mgrList').addEventListener('click',async function(e){
+  if(!api.ready||role!=='owner')return;
+  const tg=e.target.closest('[data-mgr-toggle]'),dl=e.target.closest('[data-mgr-del]');
+  try{
+    if(tg){
+      const em=tg.getAttribute('data-mgr-toggle'),m=managers.find(x=>x.email===em);
+      await api.fs.setDoc(api.fs.doc(api.db,'admins',em),{email:em,active:!(m&&m.active)},{merge:true});
+    }else if(dl&&confirm(t('confirmDel'))){
+      await api.fs.deleteDoc(api.fs.doc(api.db,'admins',dl.getAttribute('data-mgr-del')));
+    }
+  }catch(err){authErr(err)}
+});
+
+async function initCloud(){
+  if(!cloud)return;
+  try{
+    const B='https://www.gstatic.com/firebasejs/10.12.2/';
+    const m=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
+    const app=m[0].initializeApp(window.FB_CONFIG);
+    api.au=m[1];api.fs=m[2];
+    api.auth=api.au.getAuth(app);api.db=api.fs.getFirestore(app);
+    api.ready=true;
+    api.fs.onSnapshot(api.fs.doc(api.db,'data','main'),function(s){
+      if(s.exists()){
+        const d=s.data();
+        students=Array.isArray(d.students)?d.students:[];
+        radio=Object.assign({n1:'',g1:'1',n2:'',g2:'1'},d.radio||{});
+      }
+      renderAll();
+    },function(){});
+    api.au.onAuthStateChanged(api.auth,onUser);
+  }catch(e){authMsg=t('cloudFail');renderAuth()}
+}
+
 load();
 applyLang();
 renderAll();
+initCloud();
 </script>
 </body>
 </html>
