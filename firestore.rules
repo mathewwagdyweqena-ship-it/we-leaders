@@ -3,7 +3,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     // غيّر الإيميل ده لإيميل المدير الرئيسي (حروف صغيرة)
-    function ownerEmail() { return 'PUT_OWNER_EMAIL_HERE'; }
+    function ownerEmail() { return 'mathewwagdyweqena@gmail.com'; }
 
     function verified() {
       return request.auth != null && request.auth.token.email_verified == true;
