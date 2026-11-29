@@ -111,6 +111,7 @@ header .brand-logo{display:block;margin:0 auto 12px;height:132px}
 .film-big{position:absolute;inset:0;margin:auto;width:86px;height:86px;border-radius:50%;font-size:34px;padding:0;background:rgba(255,255,255,.2);backdrop-filter:blur(6px);border:2px solid #fff9}
 .film-bar{position:absolute;left:0;right:0;bottom:0;height:5px;background:#ffffff22;direction:ltr}
 #filmProg{height:100%;width:0;background:linear-gradient(90deg,#8054c7,#27cf8f)}
+.tbl{border-collapse:collapse;width:100%;min-width:520px;font-size:14px}.tbl th,.tbl td{border:1px solid var(--line);padding:8px 10px;text-align:center}.tbl th{background:#ffffff0d}.tbl th.off{color:#ff9b9b}
 .film-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:8px}
 .mind-wrap{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:18px;padding:10px;margin-top:12px}
@@ -131,7 +132,6 @@ header .brand-logo{display:block;margin:0 auto 12px;height:132px}
   <nav>
     <button onclick="show('home')" data-i18n="home">الرئيسية</button>
     <button onclick="show('students')" data-i18n="students">الطلاب</button>
-    <button onclick="show('groups')" data-i18n="groups">المجموعات</button>
     <button onclick="show('lines')" data-i18n="lines">الطوابير</button>
     <button onclick="show('map')" data-i18n="map">الخريطة الذهنية</button>
     <button onclick="show('guide')" data-i18n="guide">دليل الحركة</button>
@@ -212,12 +212,12 @@ header .brand-logo{display:block;margin:0 auto 12px;height:132px}
 <section id="map" class="hidden">
   <h2 data-i18n="mapTitle">الخريطة الذهنية لترتيب اليوم</h2>
   <p class="muted" id="mapDay"></p>
-  <div class="mind-wrap"><svg id="mindSvg" viewBox="0 0 1000 580" role="img"></svg></div>
+  <div class="mind-wrap"><svg id="mindSvg" viewBox="0 0 1000 640" role="img"></svg></div>
 </section>
 
 <section id="guide" class="hidden">
   <h2 data-i18n="guideTitle">دليل حركة القادة</h2>
-  <p class="muted" data-i18n="guideDesc">فيلم قصير يعرض ترتيب اليوم، ويتغيّر تلقائيًا كل يوم دراسي.</p>
+  <p class="muted" data-i18n="guideDesc"></p>
 
   <div class="film-wrap">
     <canvas id="film" width="1280" height="720"></canvas>
@@ -228,26 +228,33 @@ header .brand-logo{display:block;margin:0 auto 12px;height:132px}
   <div class="film-controls">
     <button id="filmPlayBtn" onclick="filmToggle()" data-i18n="filmPlay">▶ تشغيل الفيلم</button>
     <button class="secondary" onclick="filmRestart()" data-i18n="filmRestart">↺ من البداية</button>
+    <button class="secondary" id="soundBtn" onclick="soundToggle()" aria-label="sound">🔊</button>
     <span style="flex:1"></span>
     <button class="secondary" onclick="dayShift(-1)" data-i18n="dayPrev">اليوم السابق</button>
     <strong id="dayLabel"></strong>
     <button class="secondary" onclick="dayShift(1)" data-i18n="dayNext">اليوم التالي</button>
+    <input type="date" id="dayPick" onchange="dayPickSet(this.value)" style="width:auto">
     <button class="secondary" onclick="dayToday()" data-i18n="dayToday">اليوم</button>
   </div>
   <p id="dayNote" class="muted"></p>
 
   <h3 data-i18n="rosterTitle">ترتيب اليوم</h3>
   <div id="roster" class="grid"></div>
+  <h3 data-i18n="weekTitle">الأيام القادمة</h3>
+  <div style="overflow:auto"><table id="weekTbl" class="tbl"></table></div>
 
   <div class="adm-card edit-only" id="cfgBox">
     <h3 data-i18n="cfgTitle">إعدادات المشهد</h3>
     <div class="grid">
       <div><label data-i18n="leaderRight">ليدر اليمين</label><input id="cfgR"></div>
       <div><label data-i18n="leaderLeft">ليدر الشمال</label><input id="cfgL"></div>
-      <div><label data-i18n="place1Name">اسم المكان الأول</label><input id="cfgP1"></div>
-      <div><label data-i18n="place2Name">اسم المكان الثاني</label><input id="cfgP2"></div>
-      <div><label data-i18n="place3Name">اسم المكان الثالث</label><input id="cfgP3"></div>
+      <div><label data-i18n="q1Leaders">قادة الطابور الأول</label><input id="cfgQ1"></div>
+      <div><label data-i18n="q2Leaders">قادة الطابور الثاني</label><input id="cfgQ2"></div>
+      <div><label data-i18n="q3Leaders">قادة الطابور الثالث</label><input id="cfgQ3"></div>
     </div>
+    <label data-i18n="placesLbl">أماكن القادة في المدرسة (افصل بينها بفاصلة)</label>
+    <textarea id="cfgPl" rows="2"></textarea>
+    <p class="muted small" data-i18n="cfgHint">اكتب أكثر من اسم في نفس الخانة بفاصلة. كل يوم ينتقل كل قائد للمكان التالي حسب التاريخ.</p>
     <button onclick="saveCfg()" data-i18n="save">حفظ</button>
   </div>
 </section>
@@ -352,6 +359,7 @@ window.FB_CONFIG={
 };
 window.OWNER_EMAIL='mathewwagdyweqena@gmail.com';
 </script>
+<script src="film.js"></script>
 <script>
 const translations={
 ar:{
@@ -567,12 +575,16 @@ fcMove:"{g} moves to {s}",fcLeaders:"Today's platform leaders",fcToday:"Today's 
 guideDesc:"A short film showing today's arrangement. It updates automatically every school day: each group moves to the next place.",
 mapTitle:"Mind map of today's arrangement"});
 
+Object.assign(translations.ar,{filmResume:"▶ متابعة",weekTitle:"الأيام القادمة",q1Leaders:"قادة الطابور الأول",q2Leaders:"قادة الطابور الثاني",q3Leaders:"قادة الطابور الثالث",placesLbl:"أماكن القادة في المدرسة (افصل بينها بفاصلة)",cfgHint:"اكتب أكثر من اسم في نفس الخانة بفاصلة. كل يوم ينتقل كل قائد للمكان التالي حسب التاريخ.",noLeaders:"أضف أسماء القادة من الإعدادات بالأسفل.",leaderCol:"القائد",weekendNote:"هذا اليوم إجازة (الجمعة/السبت).",guideDesc:"فيلم قصير: طابور الصباح ثم القادة يتجهون إلى أماكنهم في المدرسة. الترتيب يتغيّر تلقائيًا حسب تاريخ اليوم.",mapTitle:"الخريطة الذهنية لترتيب اليوم"});
+Object.assign(translations.en,{filmResume:"▶ Resume",weekTitle:"Upcoming days",q1Leaders:"First line leaders",q2Leaders:"Second line leaders",q3Leaders:"Third line leaders",placesLbl:"Leaders' places in the school (comma separated)",cfgHint:"Put several names in one box separated by commas. Each day every leader moves to the next place by date.",noLeaders:"Add the leaders' names in the settings below.",leaderCol:"Leader",weekendNote:"This day is a day off (Fri/Sat).",guideDesc:"A short film: the morning assembly, then the leaders head to their places in the school. The arrangement changes automatically with the date.",mapTitle:"Mind map of today's arrangement"});
+
 const cloud=!!(window.FB_CONFIG&&window.FB_CONFIG.apiKey);
 let logs=[],unsubLog=null,firstLog=true,firstAdmins=true,canEdit=!cloud,role='visitor',curUser=null,managers=[],authMsg='',unsubAdmins=null;
 const api={ready:false};
 let lang='ar';
 let students=[];
-let cfg={r:'',l:'',p1:'',p2:'',p3:''};
+let cfg={r:'',l:'',q1:'',q2:'',q3:'',pl:''};
+function normCfg(c){c=Object.assign({r:'',l:'',q1:'',q2:'',q3:'',pl:''},c||{});if(!c.pl&&(c.p1||c.p2||c.p3))c.pl=[c.p1,c.p2,c.p3].filter(Boolean).join('، ');return c}
 const KEY='weLeadersData';
 const gradeNames={
   ar:{g1:'الصف الأول',g2:'الصف الثاني',g3:'الصف الثالث'},
@@ -590,7 +602,7 @@ function load(){
     if(d){
       if(!cloud){
         students=Array.isArray(d.students)?d.students:[];
-        cfg=Object.assign(cfg,d.cfg||{});
+        cfg=normCfg(d.cfg);
       }
       if(d.lang==='en')lang='en';
     }
@@ -688,14 +700,20 @@ function randomize(){
 function renderStudents(){
   const box=$('studentList');
   if(!students.length){box.innerHTML='<p class="muted">'+esc(t('empty'))+'</p>';return}
-  box.innerHTML=students.map(s=>
-    '<div class="student'+(s.gender==='girl'?' girl':'')+'">'+
+  const row=s=>'<div class="student'+(s.gender==='girl'?' girl':'')+'">'+
     '<div><strong>'+esc(s.name)+'</strong> '+
     '<span class="badge">'+esc(gradeNames[lang][s.grade]||'')+'</span> '+
-    '<span class="badge">'+esc(groupOf(s.group))+'</span> '+
     '<span class="badge">'+esc(t(s.gender==='girl'?'girl':'boy'))+'</span></div>'+
-    '<button class="danger edit-only" data-del="'+esc(s.id)+'">'+esc(t('delete'))+'</button></div>'
-  ).join('');
+    '<button class="danger edit-only" data-del="'+esc(s.id)+'">'+esc(t('delete'))+'</button></div>';
+  let html='';
+  for(let n=1;n<=4;n++){
+    const list=students.filter(s=>String(s.group)===String(n));
+    if(!list.length)continue;
+    html+='<h3 style="margin:16px 0 6px">'+esc(groupOf(n))+' <span class="badge">'+list.length+'</span></h3>'+list.map(row).join('');
+  }
+  const rest=students.filter(s=>![1,2,3,4].includes(+s.group));
+  if(rest.length)html+=rest.map(row).join('');
+  box.innerHTML=html;
 }
 
 function renderGroups(){
@@ -728,301 +746,113 @@ function renderAll(){
   renderAuth();
 }
 
-/* ===== الترتيب اليومي التلقائي ===== */
-const GCOL=['#9b6bff','#2fd08e','#ffb84d','#ff6b9a'];
-const BASE_DAY=new Date(2025,0,5);            // أحد
+/* ===== الترتيب اليومي بالتاريخ الفعلي ===== */
+window.getLang=function(){return lang};
+function mod(n,m){return ((n%m)+m)%m}
+function dayNum(d){return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)}
 function isWeekend(d){const w=d.getDay();return w===5||w===6}
-function nextSchool(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());while(isWeekend(x))x.setDate(x.getDate()+1);return x}
-function stepSchool(d,dir){const x=new Date(d);do{x.setDate(x.getDate()+dir)}while(isWeekend(x));return x}
-function schoolIndex(d){
-  let n=0;const x=new Date(BASE_DAY),end=new Date(d.getFullYear(),d.getMonth(),d.getDate());
-  while(x<end){x.setDate(x.getDate()+1);if(!isWeekend(x))n++}
-  return n;
-}
-function mod4(n){return ((n%4)+4)%4}
-function stationOf(g,d){return mod4(g-1-d)}      // مكان المجموعة g في اليوم d
-function groupAt(s,d){return mod4(s+d)+1}         // المجموعة الموجودة في المكان s
-function stationNames(){return [t('stPlatform'),cfg.p1||t('placeOne'),cfg.p2||t('placeTwo'),cfg.p3||t('placeThree')]}
-let viewDate=nextSchool(new Date());
+function today0(){const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())}
+let viewDate=today0();
+function addDays(d,n){return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n)}
 function dayText(d){
   try{return d.toLocaleDateString(lang==='ar'?'ar-EG':'en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}catch(e){return ''}
 }
-function dayShift(n){viewDate=stepSchool(viewDate,n);filmReset();renderAll()}
-function dayToday(){viewDate=nextSchool(new Date());filmReset();renderAll()}
+function dayShort(d){
+  try{return d.toLocaleDateString(lang==='ar'?'ar-EG':'en-GB',{weekday:'short',day:'numeric',month:'numeric'})}catch(e){return ''}
+}
+function isoDay(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function dayShift(n){viewDate=addDays(viewDate,n);filmReset();renderAll()}
+function dayToday(){viewDate=today0();filmReset();renderAll()}
+function dayPickSet(v){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');if(!m)return;viewDate=new Date(+m[1],+m[2]-1,+m[3]);filmReset();renderAll()}
+
+function splitList(x){return String(x||'').split(/[,،\n]+/).map(v=>v.trim()).filter(Boolean)}
+function leaderList(){const out=[];[1,2,3].forEach(i=>splitList(cfg['q'+i]).forEach(n=>out.push({name:n,line:i})));return out}
+function placeList(){const p=splitList(cfg.pl);return p.length?p:[t('placeOne'),t('placeTwo'),t('placeThree')]}
+function assign(d){
+  const L=leaderList(),Pl=placeList(),n=dayNum(d);
+  return L.map((l,i)=>({name:l.name,line:l.line,idx:i,pi:mod(i+n,Pl.length),place:Pl[mod(i+n,Pl.length)],prev:Pl[mod(i+n-1,Pl.length)]}));
+}
+function lineName(i){return t('line'+i)}
+window.filmData=function(){
+  const A=assign(viewDate),slots={};
+  A.forEach(a=>{const k=a.pi;slots[k]=(slots[k]||0);a.slotIn=slots[k]++});
+  return {date:dayText(viewDate),leaders:A,places:placeList(),lines:[1,2,3].map(lineName),radio:{r:cfg.r||'',l:cfg.l||''}};
+};
 
 function saveCfg(){
   if(!allowed())return;
-  cfg={r:$('cfgR').value.trim(),l:$('cfgL').value.trim(),p1:$('cfgP1').value.trim(),p2:$('cfgP2').value.trim(),p3:$('cfgP3').value.trim()};
+  cfg={r:$('cfgR').value.trim(),l:$('cfgL').value.trim(),q1:$('cfgQ1').value.trim(),q2:$('cfgQ2').value.trim(),q3:$('cfgQ3').value.trim(),pl:$('cfgPl').value.trim()};
   save();renderAll();toast(t('cfgSaved'));
 }
 function renderCfg(){
-  [['cfgR','r'],['cfgL','l'],['cfgP1','p1'],['cfgP2','p2'],['cfgP3','p3']].forEach(function(p){
+  [['cfgR','r'],['cfgL','l'],['cfgQ1','q1'],['cfgQ2','q2'],['cfgQ3','q3'],['cfgPl','pl']].forEach(function(p){
     const el=$(p[0]);if(el&&document.activeElement!==el)el.value=cfg[p[1]]||'';
   });
-  $('leaders').textContent=(cfg.r?1:0)+(cfg.l?1:0);
+  $('leaders').textContent=(cfg.r?1:0)+(cfg.l?1:0)+leaderList().length;
 }
 
 function renderDay(){
-  const d=schoolIndex(viewDate),names=stationNames();
+  const A=assign(viewDate);
   $('dayLabel').textContent=dayText(viewDate);
+  $('dayPick').value=isoDay(viewDate);
   $('mapDay').textContent=dayText(viewDate);
-  $('dayNote').textContent=isWeekend(new Date())?t('weekendNote'):'';
-  let html='';
-  for(let s=0;s<4;s++){
-    const g=groupAt(s,d),list=students.filter(x=>String(x.group)===String(g));
-    html+='<div class="card" style="border-color:'+GCOL[g-1]+'99"><h3><span class="dot" style="background:'+GCOL[g-1]+'"></span>'+esc(names[s])+'</h3>'+
-      '<div><span class="badge">'+esc(groupOf(g))+'</span> <span class="muted small">'+esc(t('from'))+' '+esc(names[stationOf(g,d-1)])+'</span></div>'+
-      '<div class="muted small" style="margin-top:8px">'+(list.length?list.map(x=>esc(x.name)).join('، '):'—')+'</div></div>';
-  }
+  $('dayNote').textContent=isWeekend(viewDate)?t('weekendNote'):'';
+  let html='<div class="card"><h3>🎤 '+esc(t('mindCenter'))+'</h3><div class="muted small">'+esc(t('leaderRight'))+': '+esc(cfg.r||'—')+'<br>'+esc(t('leaderLeft'))+': '+esc(cfg.l||'—')+'</div></div>';
+  html+=A.length?A.map(a=>'<div class="card"><h3>'+esc(a.name)+'</h3><div><span class="badge">'+esc(lineName(a.line))+'</span></div><div class="small" style="margin-top:8px">📍 '+esc(a.place)+'</div><div class="muted small">'+esc(t('from'))+' '+esc(a.prev)+'</div></div>').join(''):'<p class="muted">'+esc(t('noLeaders'))+'</p>';
   $('roster').innerHTML=html;
-  renderMind(d,names);
+  // جدول 7 أيام
+  let h='<tr><th>'+esc(t('leaderCol'))+'</th>';
+  const days=[];for(let i=0;i<7;i++)days.push(addDays(viewDate,i));
+  days.forEach(d=>{h+='<th'+(isWeekend(d)?' class="off"':'')+'>'+esc(dayShort(d))+'</th>'});
+  h+='</tr>';
+  const L=leaderList(),Pl=placeList();
+  L.forEach((l,i)=>{h+='<tr><td><strong>'+esc(l.name)+'</strong></td>'+days.map(d=>'<td>'+esc(Pl[mod(i+dayNum(d),Pl.length)])+'</td>').join('')+'</tr>'});
+  $('weekTbl').innerHTML=h;
+  renderMind(A);
   filmRefresh();
 }
 
-function renderMind(d,names){
-  const P=[[500,80],[860,290],[500,500],[140,290]];
-  let s='<defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8054c7"/><stop offset="1" stop-color="#27966b"/></linearGradient></defs>';
-  P.forEach(function(p){s+='<line x1="500" y1="290" x2="'+p[0]+'" y2="'+p[1]+'" stroke="#ffffff33" stroke-width="3" stroke-dasharray="8 8"/>'});
-  s+='<rect x="340" y="235" width="320" height="110" rx="22" fill="url(#mg)" stroke="#ffffff55"/>'+
-     '<text x="500" y="272" text-anchor="middle" fill="#fff" font-size="22" font-weight="bold">🎤 '+esc(t('mindCenter'))+'</text>'+
-     '<text x="500" y="302" text-anchor="middle" fill="#fff" font-size="19">'+esc(t('leaderRight'))+': '+esc(cfg.r||'—')+'</text>'+
-     '<text x="500" y="328" text-anchor="middle" fill="#fff" font-size="19">'+esc(t('leaderLeft'))+': '+esc(cfg.l||'—')+'</text>';
-  for(let i=0;i<4;i++){
-    const g=groupAt(i,d),n=students.filter(x=>String(x.group)===String(g)).length,p=P[i];
-    s+='<rect x="'+(p[0]-130)+'" y="'+(p[1]-48)+'" width="260" height="96" rx="18" fill="#1c1837" stroke="'+GCOL[g-1]+'" stroke-width="3"/>'+
-       '<text x="'+p[0]+'" y="'+(p[1]-14)+'" text-anchor="middle" fill="#fff" font-size="21" font-weight="bold">'+esc(names[i])+'</text>'+
-       '<text x="'+p[0]+'" y="'+(p[1]+12)+'" text-anchor="middle" fill="'+GCOL[g-1]+'" font-size="20" font-weight="bold">'+esc(groupOf(g))+' · '+n+'</text>'+
-       '<text x="'+p[0]+'" y="'+(p[1]+36)+'" text-anchor="middle" fill="#cfc7e6" font-size="15">'+esc(t('from'))+' '+esc(names[stationOf(g,d-1)])+'</text>';
-  }
+/* خريطة ذهنية بشكل الرسمة: إذاعة (قائد فوق وقائد تحت) + ثلاثة طوابير + أماكن */
+function renderMind(A){
+  const X=[190,500,810],ar=lang==='ar';
+  let s='<defs><linearGradient id="bg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1442"/><stop offset="1" stop-color="#0d1a2e"/></linearGradient>'+
+    '<filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'+
+    '<marker id="ah" markerWidth="10" markerHeight="10" refX="6" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#f5b83d"/></marker></defs>'+
+    '<rect width="1000" height="640" rx="18" fill="url(#bg1)"/>';
+  for(let i=0;i<40;i++){s+='<circle cx="'+((i*131)%1000)+'" cy="'+((i*77)%640)+'" r="'+(1+i%2)+'" fill="#fff" opacity=".25"><animate attributeName="opacity" values=".1;.6;.1" dur="'+(2+i%4)+'s" repeatCount="indefinite"/></circle>'}
+  // الإذاعة
+  s+='<rect x="380" y="150" width="240" height="70" rx="14" fill="#2a2166" stroke="#9b6bff" stroke-width="3" filter="url(#glow)"/>'+
+     '<text x="500" y="193" text-anchor="middle" fill="#fff" font-size="26" font-weight="bold">🎤 '+esc(ar?'الإذاعة':'Radio')+'</text>';
+  // قائدا الإذاعة (فوق وتحت)
+  function lead(cx,cy,name,col){return '<circle cx="'+cx+'" cy="'+cy+'" r="22" fill="'+col+'" stroke="#fff" stroke-width="3"><animate attributeName="r" values="22;25;22" dur="2.4s" repeatCount="indefinite"/></circle><text x="'+cx+'" y="'+(cy+8)+'" text-anchor="middle" fill="#1a1330" font-size="22" font-weight="bold">1</text><text x="'+cx+'" y="'+(cy+46)+'" text-anchor="middle" fill="#fff" font-size="17">'+esc(name||'—')+'</text>'}
+  s+=lead(500,78,cfg.r,'#f5b83d')+lead(500,282,cfg.l,'#f5b83d').replace('cy="282"','cy="282"');
+  s+='<path d="M455,90 C380,90 345,140 380,175" fill="none" stroke="#f5b83d" stroke-width="3" stroke-dasharray="8 8" marker-end="url(#ah)"><animate attributeName="stroke-dashoffset" from="32" to="0" dur="1.6s" repeatCount="indefinite"/></path>'+
+     '<path d="M545,270 C620,270 655,230 620,195" fill="none" stroke="#f5b83d" stroke-width="3" stroke-dasharray="8 8" marker-end="url(#ah)"><animate attributeName="stroke-dashoffset" from="32" to="0" dur="1.6s" repeatCount="indefinite"/></path>';
+  // الطوابير
+  X.forEach(function(x,i){
+    const L=A.filter(a=>a.line===i+1);
+    s+='<text x="'+x+'" y="372" text-anchor="middle" fill="#8fd3ff" font-size="22" font-weight="bold">'+esc(lineName(i+1))+'</text>';
+    for(let r=0;r<4;r++)for(let c=-1;c<=1;c++)s+='<circle cx="'+(x+c*32)+'" cy="'+(410+r*30)+'" r="9" fill="#e8efff" opacity="'+(.9-r*.15)+'"/>';
+    L.forEach(function(a,k){const cx=x+(k-(L.length-1)/2)*70;
+      s+='<circle cx="'+cx+'" cy="396" r="17" fill="#f5b83d" stroke="#fff" stroke-width="2.5"/><text x="'+cx+'" y="403" text-anchor="middle" fill="#1a1330" font-size="19" font-weight="bold">1</text>'});
+  });
+  // الأماكن
+  const Pl=placeList(),n=Pl.length,w=Math.min(190,900/n-10);
+  s+='<text x="500" y="548" text-anchor="middle" fill="#f5b83d" font-size="19">'+esc(ar?'بعد الطابور: القادة يتجهون إلى أماكنهم':'After assembly: leaders go to their places')+'</text>';
+  Pl.forEach(function(pn,i){
+    const cx=500+(i-(n-1)/2)*(w+10),names=A.filter(a=>a.pi===i).map(a=>a.name);
+    s+='<rect x="'+(cx-w/2)+'" y="566" width="'+w+'" height="60" rx="12" fill="#16224a" stroke="#6c92f0" stroke-width="2"/>'+
+       '<text x="'+cx+'" y="590" text-anchor="middle" fill="#fff" font-size="16" font-weight="bold">'+esc(pn)+'</text>'+
+       '<text x="'+cx+'" y="612" text-anchor="middle" fill="#f5b83d" font-size="14">'+esc(names.join('، ')||'—')+'</text>';
+  });
+  // أسهم من الطوابير للأماكن
+  X.forEach(function(x,i){
+    const tgt=A.filter(a=>a.line===i+1).map(a=>500+(a.pi-(n-1)/2)*(w+10));
+    tgt.slice(0,2).forEach(function(tx){
+      s+='<path d="M'+(x+(i===0?-70:i===2?70:0))+',470 C'+(x+(i===0?-110:i===2?110:0))+',510 '+tx+',510 '+tx+',560" fill="none" stroke="#f5b83d" stroke-width="2.5" stroke-dasharray="7 7" opacity=".8" marker-end="url(#ah)"><animate attributeName="stroke-dashoffset" from="28" to="0" dur="1.8s" repeatCount="indefinite"/></path>'});
+  });
   $('mindSvg').innerHTML=s;
 }
-
-/* ===== الفيلم ===== */
-const FW=1280,FH=720,BAR=72;
-const FILM={T:32,t:0,playing:false,last:0,raf:0,started:false};
-const ZONES=[{x:640,y:392},{x:1040,y:470},{x:640,y:560},{x:240,y:470}];
-const KF=[[0,1.12,640,360],[3,1,640,360],[7.5,1.1,640,345],[9.6,1.02,640,380],[13,1.06,700,395],[17,1,640,380],[17.8,1.7,640,250],[22.2,1.7,640,250],[23,1,640,360],[28.4,1,640,360],[32,1.08,640,360]];
-const logoImg=new Image();logoImg.onload=function(){filmRefresh()};logoImg.src='logo.png';
-function ease(x){x=Math.max(0,Math.min(1,x));return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2}
-function seg(v,a,b){return Math.max(0,Math.min(1,(v-a)/(b-a)))}
-function lerp(a,b,k){return a+(b-a)*k}
-function sc(y){return .55+Math.max(0,y-170)/550*.78}
-function rr(c,x,y,w,h,r){r=Math.min(r,w/2,h/2);c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
-function camAt(tm){
-  for(let i=0;i<KF.length-1;i++){
-    if(tm<=KF[i+1][0]){const a=KF[i],b=KF[i+1],k=ease(seg(tm,a[0],b[0]));return {z:lerp(a[1],b[1],k),x:lerp(a[2],b[2],k),y:lerp(a[3],b[3],k)}}
-  }
-  const l=KF[KF.length-1];return {z:l[1],x:l[2],y:l[3]};
-}
-function filmState(){
-  const d=schoolIndex(viewDate);
-  return {d:d,names:stationNames(),groups:[1,2,3,4].map(function(g){
-    const list=students.filter(s=>String(s.group)===String(g));
-    return {g:g,list:list,n:list.length,from:stationOf(g,d-1),to:stationOf(g,d)};
-  })};
-}
-
-function fig(c,x,y,s,col,o){
-  o=o||{};
-  c.save();
-  if(o.ghost)c.globalAlpha=.45;
-  c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(x,y+2*s,14*s,4.6*s,0,0,7);c.fill();
-  const sw=o.walk?Math.sin(o.ph)*5*s:0,by=y+(o.walk?-Math.abs(Math.sin(o.ph))*3.5*s:0);
-  c.fillStyle='#2a2146';
-  rr(c,x-7.5*s,by-12*s,6*s,13*s+Math.max(0,sw)*.3,2*s);c.fill();
-  rr(c,x+1.5*s,by-12*s,6*s,13*s+Math.max(0,-sw)*.3,2*s);c.fill();
-  c.strokeStyle=col;c.lineWidth=5*s;c.lineCap='round';
-  c.beginPath();c.moveTo(x-11*s,by-36*s);c.lineTo(x-14*s,by-19*s+sw*.5);c.stroke();
-  c.beginPath();c.moveTo(x+11*s,by-36*s);
-  if(o.wave)c.lineTo(x+19*s,by-54*s+Math.sin(o.wph||0)*5*s);else c.lineTo(x+14*s,by-19*s-sw*.5);
-  c.stroke();
-  if(o.girl){c.fillStyle='#2a1b12';rr(c,x-11*s,by-61*s,22*s,24*s,10*s);c.fill()}
-  const g=c.createLinearGradient(0,by-42*s,0,by-10*s);g.addColorStop(0,col);g.addColorStop(1,'rgba(20,10,40,.55)');
-  c.fillStyle=col;rr(c,x-11.5*s,by-41*s,23*s,31*s,8*s);c.fill();
-  c.fillStyle=g;rr(c,x-11.5*s,by-41*s,23*s,31*s,8*s);c.fill();
-  c.fillStyle='#f1c8a0';c.beginPath();c.arc(x,by-51*s,9.5*s,0,7);c.fill();
-  c.fillStyle='#2a1b12';c.beginPath();c.arc(x,by-53*s,9.8*s,Math.PI,0);c.fill();
-  c.restore();
-}
-
-function drawWorld(c,tm,S){
-  // الجدار والمبنى
-  let g=c.createLinearGradient(0,-300,0,175);g.addColorStop(0,'#17102e');g.addColorStop(1,'#3b2f6b');
-  c.fillStyle=g;c.fillRect(-500,-400,2280,575);
-  c.fillStyle='rgba(255,255,255,.09)';
-  for(let i=-3;i<20;i++)for(let r=0;r<3;r++){rr(c,i*80+10,30+r*45,46,28,5);c.fill()}
-  // الأرض
-  g=c.createLinearGradient(0,170,0,820);g.addColorStop(0,'#1d6a56');g.addColorStop(1,'#0e3a30');
-  c.fillStyle=g;c.fillRect(-500,170,2280,900);
-  c.strokeStyle='rgba(255,255,255,.07)';c.lineWidth=2;
-  for(let k=0;k<14;k++){const y=175+Math.pow(k/13,1.7)*620;c.beginPath();c.moveTo(-500,y);c.lineTo(1780,y);c.stroke()}
-  for(let k=-12;k<=12;k++){c.beginPath();c.moveTo(640+k*30,175);c.lineTo(640+k*190,820);c.stroke()}
-  // المنصة
-  [[470,70],[810,70]].forEach(function(p){const r=c.createRadialGradient(p[0],p[1],0,p[0],p[1],220);r.addColorStop(0,'rgba(255,230,160,.32)');r.addColorStop(1,'rgba(255,230,160,0)');c.fillStyle=r;c.fillRect(p[0]-220,p[1]-60,440,440)});
-  g=c.createLinearGradient(0,84,0,196);g.addColorStop(0,'#6a2f9e');g.addColorStop(1,'#3a1f6e');
-  c.fillStyle=g;rr(c,470,84,340,112,10);c.fill();
-  if(logoImg.complete&&logoImg.naturalWidth){const lh=92,lw=lh*logoImg.naturalWidth/logoImg.naturalHeight;c.drawImage(logoImg,490,94,lw,lh)}
-  c.fillStyle='#fff';c.font='bold 33px Tahoma,Arial,sans-serif';c.textAlign='center';c.direction='ltr';c.fillText('WE LEADERS',704,146);
-  c.font='17px Tahoma,Arial,sans-serif';c.fillStyle='#e6dcff';c.fillText('WE Schools',704,172);
-  c.fillStyle='#4a3a86';c.beginPath();c.moveTo(440,200);c.lineTo(840,200);c.lineTo(880,240);c.lineTo(400,240);c.closePath();c.fill();
-  c.fillStyle='#33266a';c.fillRect(400,240,480,46);
-  c.fillStyle='#27cf8f';c.fillRect(400,240,480,4);
-  // مناطق الوقوف
-  c.textAlign='center';
-  for(let s=0;s<4;s++){
-    const z=ZONES[s],k=sc(z.y);
-    const rg=c.createRadialGradient(z.x,z.y,0,z.x,z.y,170*k);rg.addColorStop(0,'rgba(255,255,255,.16)');rg.addColorStop(1,'rgba(255,255,255,0)');
-    c.fillStyle=rg;c.beginPath();c.ellipse(z.x,z.y,170*k,58*k,0,0,7);c.fill();
-    c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=2.5;c.beginPath();c.ellipse(z.x,z.y,150*k,50*k,0,0,7);c.stroke();
-    c.fillStyle='rgba(255,255,255,.85)';c.font='bold '+Math.round(24*k)+'px Tahoma,Arial,sans-serif';c.direction=lang==='ar'?'rtl':'ltr';
-    c.fillText(S.names[s],z.x,z.y+66*k+8);
-  }
-  // الشخصيات
-  const items=[];
-  const wph=tm*6;
-  const leaders=[{x:560,name:cfg.l,tag:t('leaderLeft'),girl:false},{x:720,name:cfg.r,tag:t('leaderRight'),girl:false}];
-  const wave=(tm>8.6&&tm<10)||(tm>17.6&&tm<22.4);
-  leaders.forEach(function(L){
-    items.push({y:222,fn:function(){
-      fig(c,L.x,222,sc(222)*1.45,'#5b3fa8',{wave:wave,wph:wph});
-      c.font='bold 17px Tahoma,Arial,sans-serif';
-      const label=L.name||L.tag,w=Math.max(120,c.measureText(label).width+26);
-      c.fillStyle='rgba(15,8,35,.8)';rr(c,L.x-w/2,250,w,28,9);c.fill();
-      c.fillStyle='#fff';c.direction=lang==='ar'?'rtl':'ltr';c.fillText(label,L.x,270);
-    }});
-  });
-  const chips=[];
-  S.groups.forEach(function(G){
-    const col=GCOL[G.g-1];
-    const arr=G.list.length?G.list.slice(0,8).map(function(s){return {girl:s.gender==='girl'}}):[0,1,2,3].map(function(){return {ghost:true}});
-    const n=arr.length,rows=Math.ceil(n/4);
-    let cx=0,cy=0;
-    arr.forEach(function(it,i){
-      const row=Math.floor(i/4),inRow=row===rows-1?n-4*row:4,colI=i%4;
-      const st=9.6+(G.g-1)*.6+i*.06,raw=seg(tm,st,st+5.2),k=ease(raw);
-      const A=ZONES[G.from],B=ZONES[G.to];
-      const z={x:lerp(A.x,B.x,k),y:lerp(A.y,B.y,k)};
-      const s=sc(z.y)*1.35;
-      const px=z.x+(colI-(inRow-1)/2)*34*s,py=z.y+row*30*s-(rows-1)*15*s;
-      if(i===0){cx=z.x;cy=z.y}
-      items.push({y:py,fn:function(){fig(c,px,py,s,col,{ghost:it.ghost,girl:it.girl,walk:raw>0&&raw<1,ph:tm*11+i*1.7})}});
-    });
-    chips.push({x:cx,y:cy,g:G.g,n:G.n,col:col});
-  });
-  items.sort(function(a,b){return a.y-b.y}).forEach(function(it){it.fn()});
-  chips.forEach(function(ch){
-    const k=sc(ch.y),label=groupOf(ch.g)+' · '+ch.n;
-    c.font='bold '+Math.round(20*k+4)+'px Tahoma,Arial,sans-serif';c.direction=lang==='ar'?'rtl':'ltr';
-    const w=c.measureText(label).width+26,y=ch.y-82*k-16;
-    c.fillStyle=ch.col;rr(c,ch.x-w/2,y-22*k-6,w,34*k+8,12);c.fill();
-    c.fillStyle='#120a26';c.textAlign='center';c.fillText(label,ch.x,y+6*k);
-  });
-}
-
-function capText(c,text,a){
-  if(a<=0)return;
-  c.save();c.globalAlpha=a;c.direction=lang==='ar'?'rtl':'ltr';c.textAlign='center';
-  c.font='bold 30px Tahoma,Arial,sans-serif';
-  c.fillStyle='#fff';c.fillText(text,FW/2,FH-BAR/2+11);
-  c.restore();
-}
-function fade(tm,a,b){return Math.min(seg(tm,a,a+.35),1-seg(tm,b-.35,b))}
-
-function filmDraw(tm){
-  const cv=$('film');if(!cv)return;
-  const c=cv.getContext('2d'),S=filmState();
-  c.setTransform(1,0,0,1,0,0);c.fillStyle='#07040f';c.fillRect(0,0,FW,FH);
-  const cam=camAt(tm);
-  c.save();c.translate(FW/2,FH/2);c.scale(cam.z,cam.z);c.translate(-cam.x,-cam.y);
-  drawWorld(c,tm,S);
-  c.restore();
-  const v=c.createRadialGradient(FW/2,FH/2,FH*.35,FW/2,FH/2,FW*.62);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.55)');
-  c.fillStyle=v;c.fillRect(0,0,FW,FH);
-  c.fillStyle='#000';c.fillRect(0,0,FW,BAR);c.fillRect(0,FH-BAR,FW,BAR);
-  // الترجمة
-  capText(c,t('fcBefore'),fade(tm,3.6,8.6));
-  capText(c,t('fcWhistle'),fade(tm,8.7,9.7));
-  if(tm>=9.7&&tm<17.4){
-    const gi=Math.min(3,Math.floor((tm-9.7)/1.9)),G=S.groups[gi];
-    capText(c,t('fcMove').replace('{g}',groupOf(G.g)).replace('{s}',S.names[G.to]),fade(tm,9.7+gi*1.9,Math.min(17.4,9.7+(gi+1)*1.9)));
-  }
-  capText(c,t('fcLeaders')+(cfg.l||cfg.r?': '+(cfg.l||'—')+'  |  '+(cfg.r||'—'):''),fade(tm,17.8,22.3));
-  // لوحة ترتيب اليوم
-  const pa=fade(tm,22.8,28.4);
-  if(pa>0){
-    c.save();c.globalAlpha=pa;c.direction=lang==='ar'?'rtl':'ltr';c.textAlign='center';
-    c.fillStyle='rgba(8,4,20,.8)';rr(c,FW/2-310,150,620,370,22);c.fill();
-    c.strokeStyle='rgba(255,255,255,.25)';c.lineWidth=2;c.stroke();
-    c.fillStyle='#fff';c.font='bold 34px Tahoma,Arial,sans-serif';c.fillText(t('fcToday'),FW/2,205);
-    c.font='20px Tahoma,Arial,sans-serif';c.fillStyle='#cfc7e6';c.fillText(dayText(viewDate),FW/2,238);
-    for(let s=0;s<4;s++){
-      const g=groupAt(s,S.d),y=300+s*56;
-      c.fillStyle=GCOL[g-1];rr(c,FW/2-270,y-28,540,46,14);c.fill();
-      c.fillStyle='#120a26';c.font='bold 25px Tahoma,Arial,sans-serif';c.fillText(S.names[s]+'  —  '+groupOf(g),FW/2,y+5);
-    }
-    c.restore();
-  }
-  // بطاقة العنوان
-  if(tm<3.4){
-    c.fillStyle='rgba(5,2,14,'+(tm<2.4?1:1-ease(seg(tm,2.4,3.4)))+')';c.fillRect(0,0,FW,FH);
-    const a=Math.min(seg(tm,.2,1),1-seg(tm,2.3,3));
-    c.save();c.globalAlpha=Math.max(0,a);c.textAlign='center';
-    if(logoImg.complete&&logoImg.naturalWidth){const lh=230,lw=lh*logoImg.naturalWidth/logoImg.naturalHeight;c.drawImage(logoImg,FW/2-lw/2,110,lw,lh)}
-    c.direction='ltr';c.fillStyle='#fff';c.font='bold 84px Tahoma,Arial,sans-serif';c.fillText('WE LEADERS',FW/2,430);
-    c.direction=lang==='ar'?'rtl':'ltr';c.fillStyle='#cfc7e6';c.font='bold 34px Tahoma,Arial,sans-serif';c.fillText(t('fcToday')+' — '+dayText(viewDate),FW/2,500);
-    c.restore();
-  }
-  // بطاقة النهاية
-  if(tm>28.4){
-    c.fillStyle='rgba(5,2,14,'+ease(seg(tm,28.4,29.4))+')';c.fillRect(0,0,FW,FH);
-    c.save();c.globalAlpha=seg(tm,29,29.8);c.textAlign='center';c.direction='ltr';
-    if(logoImg.complete&&logoImg.naturalWidth){const lh=210,lw=lh*logoImg.naturalWidth/logoImg.naturalHeight;c.drawImage(logoImg,FW/2-lw/2,90,lw,lh)}
-    c.fillStyle='#fff';c.font='bold 70px Tahoma,Arial,sans-serif';c.fillText('WE LEADERS',FW/2,400);
-    c.fillStyle='#e6dcff';c.font='bold 40px Tahoma,Arial,sans-serif';c.fillText('Created by Mathew Wagdy',FW/2,468);
-    c.fillStyle='#b9aedb';c.font='28px Tahoma,Arial,sans-serif';c.fillText('Student at WE School Qena',FW/2,516);
-    c.restore();
-  }
-  $('filmProg').style.width=(tm/FILM.T*100)+'%';
-}
-
-function filmUi(){
-  const b=$('filmPlayBtn'),big=$('filmBig');
-  if(!b)return;
-  b.textContent=FILM.playing?t('filmPause'):t('filmPlay');
-  big.classList.toggle('hidden',FILM.playing||FILM.started);
-}
-function filmRefresh(){
-  if(!$('film')||FILM.playing)return;
-  filmDraw(FILM.started?FILM.t:4.2);
-  filmUi();
-}
-function filmLoop(ts){
-  if(!FILM.playing){FILM.raf=0;return}
-  const dt=Math.min((ts-FILM.last)/1000,.1);FILM.last=ts;
-  FILM.t=Math.min(FILM.T,FILM.t+dt);
-  filmDraw(FILM.t);
-  if(FILM.t>=FILM.T){FILM.playing=false;filmUi();return}
-  FILM.raf=requestAnimationFrame(filmLoop);
-}
-function filmToggle(){
-  if(FILM.playing){filmPause();return}
-  if(!FILM.started||FILM.t>=FILM.T)FILM.t=0;
-  FILM.started=true;FILM.playing=true;FILM.last=performance.now();filmUi();
-  FILM.raf=requestAnimationFrame(filmLoop);
-}
-function filmPause(){
-  FILM.playing=false;
-  if(FILM.raf){cancelAnimationFrame(FILM.raf);FILM.raf=0}
-  filmUi();
-}
-function stopGuide(){filmPause()}
-function filmReset(){filmPause();FILM.t=0;FILM.started=false}
-function filmRestart(){filmPause();FILM.t=0;FILM.started=true;filmToggle()}
-
-$('studentList').addEventListener('click',function(e){
-  const b=e.target.closest('[data-del]');
-  if(b)deleteStudent(b.getAttribute('data-del'));
-});
 
 /* ===== تسجيل الدخول وإدارة المديرين ===== */
 function ownerEmail(){return String(window.OWNER_EMAIL||'').trim().toLowerCase()}
@@ -1243,7 +1073,7 @@ async function initCloud(){
       if(s.exists()){
         const d=s.data();
         students=Array.isArray(d.students)?d.students:[];
-        cfg=Object.assign({r:'',l:'',p1:'',p2:'',p3:''},d.cfg||{});
+        cfg=normCfg(d.cfg);
       }
       renderAll();
     },function(){});
@@ -1253,7 +1083,7 @@ async function initCloud(){
 
 load();
 applyLang();
-renderAll();
+filmInit();renderAll();
 initCloud();
 </script>
 </body>
