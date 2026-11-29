@@ -1234,7 +1234,7 @@ function renderMind(A){
        '<text x="'+cx+'" y="672" text-anchor="middle" fill="#f5b83d" font-size="13">'+esc(names.join('، ')||'—')+'</text>';
   });
   X.forEach(function(x,i){
-    s+='<path d="M'+x+',578 L'+px(i%n)+',616" stroke="#f5b83d" stroke-width="4" fill="none" marker-end="url(#ah)"><animate attributeName="opacity" values="1;.4;1" dur="1.8s" repeatCount="indefinite"/></path>';
+    s+='<path d="M'+x+',572 L'+px(i%n)+',612" stroke="#f5b83d" stroke-width="2" fill="none" marker-end="url(#ah)"><animate attributeName="opacity" values="1;.5;1" dur="1.8s" repeatCount="indefinite"/></path>';
   });
   $('mindSvg').innerHTML=s;
 }
