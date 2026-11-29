@@ -344,6 +344,7 @@ header .brand-logo{display:block;margin:0 auto 12px;height:132px}
 <footer>
   <div class="foot-name">Created by <strong>Mathew Wagdy</strong></div>
   <div class="foot-sub">Student at WE School Qena</div>
+  <div style="margin-top:6px;font-size:11px;opacity:.5">v5 · 29/11</div>
 </footer>
 
 <script>
@@ -1190,9 +1191,9 @@ function saveCfg(){
   save();renderAll();toast(t('cfgSaved'));
 }
 function renderCfg(){
-  try{$('cfgPl').placeholder=t('defPlaces')}catch(e){}
+  
   [['cfgR','r'],['cfgL','l'],['cfgQ1','q1'],['cfgQ2','q2'],['cfgQ3','q3'],['cfgPl','pl']].forEach(function(p){
-    const el=$(p[0]);if(el&&document.activeElement!==el)el.value=cfg[p[1]]||'';
+    const el=$(p[0]);if(el&&document.activeElement!==el)el.value=cfg[p[1]]||(p[1]==='pl'?t('defPlaces'):'');
   });
   $('leaders').textContent=(cfg.r?1:0)+(cfg.l?1:0)+leaderList().length;
 }
