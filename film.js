@@ -205,7 +205,8 @@ function world(tt){
     list.push({z:z,f:function(){c.globalAlpha=fade;
       person(x,z,{skin:L.skin,hair:L.hair,shirt:'#fff',girl:L.girl,front:!walking,leader:true,walk:walking,ph:tt*7+k,arm:(tt>25&&tt<28.5)?1:0});
       c.globalAlpha=1;
-      if(tt>9&&tt<40)labelAt(x,1.95,z,L.name,'#f5b83d')}});
+      if(tt>5&&tt<29.5&&!walking){var ap=P(x,2.25+Math.sin(tt*4+k)*.12,z),as=Math.max(8,ap.k*.28);c.fillStyle='#f5b83d';c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.moveTo(ap.x,ap.y);c.lineTo(ap.x-as,ap.y-as*1.3);c.lineTo(ap.x+as,ap.y-as*1.3);c.closePath();c.fill();c.stroke()}
+      if(tt>9&&tt<40)labelAt(x,tt<29.5&&!walking?2.95:1.95,z,L.name,'#f5b83d')}});
   });
   list.sort(function(a,b){return b.z-a.z});
   var stageDone=false;
