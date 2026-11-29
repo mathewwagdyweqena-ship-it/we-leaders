@@ -78,7 +78,7 @@ function rr(x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.
 var D=null; // بيانات اليوم
 function build(){
   D=window.filmData?window.filmData():{date:'',leaders:[],places:[],lines:['','',''],radio:{r:'',l:''}};
-  var lx=[-9,0,9],people=[],i,r,n;
+  var lx=[9,-9,0],people=[],i,r,n;
   D.lineX=lx;
   for(i=0;i<3;i++){
     for(r=0;r<7;r++)for(n=-2;n<=2;n++){
@@ -90,9 +90,9 @@ function build(){
   // القادة: الأول في مقدمة الطابور، الثاني في النص، الثالث في الآخر
   var perLine=[0,0,0],ZS=[27.5,17.5,8.2],OUT=[-1,1,1];
   D.leaders.forEach(function(L,k){
-    var sl=perLine[L.line-1]++,li=L.line-1,side=li===0?-1:1;
-    L.x0=lx[li]+(li===1?3.4:side*3.4);L.z0=ZS[Math.min(sl,2)];
-    L.path=li===1?[[L.x0,L.z0],[4.5,L.z0],[4.5,31],[9.5,33],[9.5,40],[(k-(D.leaders.length-1)/2)*1.2,49]]
+    var sl=perLine[L.line-1]++,li=L.line-1,side=li===1?-1:1;
+    L.x0=lx[li]+(li===2?3.4:side*3.4);L.z0=ZS[Math.min(sl,2)];
+    L.path=li===2?[[L.x0,L.z0],[4.5,L.z0],[4.5,31],[9.5,33],[9.5,40],[(k-(D.leaders.length-1)/2)*1.2,49]]
                  :[[L.x0,L.z0],[side*9.8,L.z0],[side*9.5,33],[side*9.5,40],[(k-(D.leaders.length-1)/2)*1.2,49]];
     L.skin=SKIN[k%4];L.hair=HAIR[k%4];L.girl=(k%3===1);
   });
