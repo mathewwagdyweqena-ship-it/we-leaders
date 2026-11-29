@@ -22,8 +22,8 @@ function K(a,tt){ // keyframes [[t,v],...]
 
 /* ---------- الكاميرا ---------- */
 var CX=[[0,0],[7,0],[20,3],[27,0],[30,-2],[40,0],[44,0]];
-var CH=[[0,9],[7,2.6],[20,2.1],[27,2.4],[30,2.6],[40,3.2],[44,3.2]];
-var CZ=[[0,-14],[7,-3],[20,14],[27,16],[30,18],[40,36],[44,36]];
+var CH=[[0,9],[7,2.6],[20,2.1],[27,2.4],[30,3.4],[40,4.6],[44,4.6]];
+var CZ=[[0,-14],[7,-3],[20,14],[27,16],[30,17],[40,19],[44,19]];
 var HOR=[[0,300],[7,330],[20,330],[27,336],[44,340]];
 function cam(tt){return {x:K(CX,tt),h:K(CH,tt),z:K(CZ,tt),hor:K(HOR,tt),f:880}}
 var CAM;
@@ -34,7 +34,7 @@ var SKIN=['#f1c6a0','#d9a273','#b57b4f','#e8b890'];
 var HAIR=['#1c1410','#2b1b12','#3a2416','#111'];
 var SHIRT=['#f4f6fb','#e9eef8','#ffffff'];
 function person(x,z,o){
-  var p=P(x,0,z),h=1.68*p.k;if(h<10||p.x<-80||p.x>W+80)return;
+  if(z-CAM.z<1.4)return;var p=P(x,0,z),h=1.68*p.k;if(h<10||p.x<-80||p.x>W+80)return;
   var u=h/100,X=p.x,Y=p.y,sw=Math.sin(o.ph||0),pants=o.girl?'#27344f':'#1f2b44';
   c.save();
   c.fillStyle='rgba(0,0,0,.28)';c.beginPath();c.ellipse(X+6*u,Y,15*u,4.5*u,0,0,7);c.fill();
@@ -87,19 +87,19 @@ function build(){
     }
   }
   D.crowd=people;
-  // القادة: لكل طابور في المقدمة
-  var perLine=[0,0,0];D.leaders.forEach(function(L){L.slot=perLine[L.line-1]++});
+  // القادة: الأول في مقدمة الطابور، الثاني في النص، الثالث في الآخر
+  var perLine=[0,0,0],ZS=[27.5,17.5,8.2],OUT=[-1,1,1];
   D.leaders.forEach(function(L,k){
-    var cnt=perLine[L.line-1],off=(L.slot-(cnt-1)/2)*1.5;
-    L.x0=lx[L.line-1]+off;L.z0=27.5;
-    var side=(L.x0<0||(L.x0===0&&k%2===0))?-1:1;
-    L.path=[[L.x0,27.5],[L.x0,31],[side*12,33],[side*12,40],[(k-(D.leaders.length-1)/2)*1.6,49]];
+    var sl=perLine[L.line-1]++,li=L.line-1,side=li===0?-1:1;
+    L.x0=lx[li]+(li===1?3.4:side*3.4);L.z0=ZS[Math.min(sl,2)];
+    L.path=li===1?[[L.x0,L.z0],[4.5,L.z0],[4.5,31],[9.5,33],[9.5,40],[(k-(D.leaders.length-1)/2)*1.2,49]]
+                 :[[L.x0,L.z0],[side*9.8,L.z0],[side*9.5,33],[side*9.5,40],[(k-(D.leaders.length-1)/2)*1.2,49]];
     L.skin=SKIN[k%4];L.hair=HAIR[k%4];L.girl=(k%3===1);
   });
 }
 function pathAt(path,u){ // u 0..1
   var len=[],tot=0,i;for(i=1;i<path.length;i++){var d=Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]);len.push(d);tot+=d}
-  var s=u*tot;for(i=0;i<len.length;i++){if(s<=len[i]||i===len.length-1){var q=clamp(s/len[i],0,1);return [lerp(path[i][0],path[i+1][0],q),lerp(path[i][1],path[i+1][1],q)]}s-=len[i]}
+  var s=u*tot;for(i=0;i<len.length;i++){if(s<=len[i]||i===len.length-1){var q=len[i]>0?clamp(s/len[i],0,1):1;return [lerp(path[i][0],path[i+1][0],q),lerp(path[i][1],path[i+1][1],q)]}s-=len[i]}
   return path[path.length-1];
 }
 function sky(tt){
@@ -198,7 +198,7 @@ function world(tt){
     list.push({z:p.z,f:function(){person(p.x,p.z,Object.assign({},p.o,{ph:0}))}});
   });
   D.leaders.forEach(function(L,k){
-    var u=ease(seg(tt,29+k*.35,41+k*.35)),pos=pathAt(L.path,u),walking=u>0&&u<1;
+    var u=ease(seg(tt,29+k*.18,38.8+k*.18)),pos=pathAt(L.path,u),walking=u>0&&u<1;
     var z=pos[1],x=pos[0];
     if(u>=.995)return;
     var fade=u>.93?1-(u-.93)/.07:1;
