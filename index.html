@@ -349,7 +349,7 @@ header .brand-logo{display:block;margin:0 auto 12px;height:132px}
 <footer>
   <div class="foot-name">Created by <strong>Mathew Wagdy</strong></div>
   <div class="foot-sub">Student at WE School Qena</div>
-  <div style="margin-top:6px;font-size:11px;opacity:.5">v6 · 29/11</div>
+  <div style="margin-top:6px;font-size:11px;opacity:.5">v7 · 29/11</div>
 </footer>
 
 <script>
@@ -455,11 +455,12 @@ function build(){
   D.crowd=people;
   // القادة: الأول في مقدمة الطابور، الثاني في النص، الثالث في الآخر
   var perLine=[0,0,0],ZS=[27.5,17.5,8.2],OUT=[-1,1,1];
-  D.leaders.filter(function(L){return L.line>0}).forEach(function(L,k){
-    var sl=perLine[L.line-1]++,li=L.line-1,side=li===1?-1:1;
+  D.leaders.filter(function(L){return L.role==='line'||L.role==='gapR'||L.role==='gapL'}).forEach(function(L,k){
+    var sl=(L.role==='line')?perLine[L.line-1]++:0,li=L.line-1,side=li===1?-1:1;
     L.x0=lx[li]+side*3.4;L.z0=ZS[Math.min(sl,2)];
     if(li===2){L.x0=[5.8,0,-5.8][Math.min(sl,2)];L.z0=27.5;side=L.x0>=0?1:-1}
-    L.path=li===2?[[L.x0,L.z0],[L.x0,31],[side*9.5,33],[side*9.5,40],[(k-(D.leaders.length-1)/2)*1.2,49]]
+    if(L.role==='gapR'||L.role==='gapL'){side=L.role==='gapR'?1:-1;L.x0=side*5.7;L.z0=22.2;L.path=[[L.x0,L.z0],[L.x0,31],[side*9.5,33],[side*9.5,40],[(k-(D.leaders.length-1)/2)*1.2,49]]}
+    else L.path=li===2?[[L.x0,L.z0],[L.x0,31],[side*9.5,33],[side*9.5,40],[(k-(D.leaders.length-1)/2)*1.2,49]]
                  :[[L.x0,L.z0],[side*9.8,L.z0],[side*9.5,33],[side*9.5,40],[(k-(D.leaders.length-1)/2)*1.2,49]];
     L.skin=SKIN[k%4];L.hair=HAIR[k%4];
   });
@@ -564,7 +565,7 @@ function world(tt){
     var bob=tt>26&&tt<29?Math.sin(tt*9+p.x)*0:0;
     list.push({z:p.z,f:function(){person(p.x,p.z,Object.assign({},p.o,{ph:0,bob:Math.abs(Math.sin(tt*1.6+p.x*2.3+p.z))*.9,sw:Math.sin(tt*.9+p.x*1.7)*.9}))}});
   });
-  D.leaders.filter(function(L){return L.line>0}).forEach(function(L,k){
+  D.leaders.filter(function(L){return L.role==='line'||L.role==='gapR'||L.role==='gapL'}).forEach(function(L,k){
     var u=ease(seg(tt,29+k*.18,38.8+k*.18)),pos=pathAt(L.path,u),walking=u>0&&u<1;
     var z=pos[1],x=pos[0];
     if(u>=.995)return;
@@ -1206,7 +1207,7 @@ function assignDay(n,L,E,S){
 function assign(d){
   const L=leaderList(),E=placeEntries(),Pl=E.map(e=>e.name),S=slotList(),n=dayNum(d);
   const cur=assignDay(n,L,E,S),prv=assignDay(n-1,L,E,S);
-  return L.map((l,i)=>({name:l.name,line:l.line,idx:i,girl:!!(l.girl||isGirl(l.name)),pi:cur[i],place:Pl[cur[i]],prev:Pl[prv[i]]}));
+  return L.map((l,i)=>({name:l.name,line:l.line,idx:i,girl:!!(l.girl||isGirl(l.name)),role:l.line?(i===2?'gapR':i===7?'gapL':(i===5||i===8)?'late':'line'):'extra',pi:cur[i],place:Pl[cur[i]],prev:Pl[prv[i]]}));
 }
 function lineName(i){return t('line'+i)}
 window.filmData=function(){
@@ -1263,16 +1264,18 @@ function renderMind(A){
   s+=pill(750,165,cfg.r||t('leaderRight'),150)+pill(250,165,cfg.l||t('leaderLeft'),150);
   // الطوابير
   X.forEach(function(x,i){
-    const L=A.filter(a=>a.line===i+1);
+    const L=A.filter(a=>a.line===i+1&&a.role==='line');
     s+='<text x="'+x+'" y="352" text-anchor="middle" fill="#8fd3ff" font-size="22" font-weight="bold">'+esc(lineName(i+1))+'</text>';
     if(i===2){
       for(let r=0;r<3;r++)for(let c=-5;c<=6;c++)s+='<circle cx="'+(x+(c-.5)*22)+'" cy="'+(392+r*26)+'" r="8" fill="#e8efff" opacity="'+(.85-r*.15)+'"/>';
-      L.forEach(function(a,k){s+=pill(x+(k-1)*-140,492,a.name,110,a.girl)});
+      L.forEach(function(a,k){s+=pill(x+140,492,a.name,110,a.girl)});
     }else{
       for(let r=0;r<4;r++)for(let c=-1;c<=1;c++)s+='<circle cx="'+(x+c*28)+'" cy="'+(392+r*30)+'" r="8" fill="#e8efff" opacity="'+(.8-r*.15)+'"/>';
       L.forEach(function(a,k){s+=pill(x+(x<500?-100:100),385+Math.min(k,2)*55,a.name,100,a.girl)});
     }
   });
+  A.filter(a=>a.role==='gapR').forEach(a=>{s+=pill(711,455,a.name,100,a.girl)});
+  A.filter(a=>a.role==='gapL').forEach(a=>{s+=pill(290,455,a.name,100,a.girl)});
   // المدرسة: الأماكن داخل صندوق واحد وسهم صغير من كل طابور
   const PE=placeEntries(),Pl=PE.map(e=>e.name),n=Pl.length,cols=Math.min(4,n),rows=Math.ceil(n/cols),w=Math.min(200,880/cols-12),top=612;
   s+='<text x="500" y="552" text-anchor="middle" fill="#f5b83d" font-size="19">'+esc(ar?'بعد الطابور: القادة يدخلون المدرسة ويتجهون إلى أماكنهم':'After assembly: leaders enter the school and go to their places')+'</text>';
@@ -1284,8 +1287,8 @@ function renderMind(A){
        '<text x="'+cx+'" y="'+(cy+27)+'" text-anchor="middle" fill="#fff" font-size="15" font-weight="bold">'+esc(pn)+'</text>'+
        '<text x="'+cx+'" y="'+(cy+52)+'" text-anchor="middle" fill="#f5b83d" font-size="13">'+esc(names.join('، ')||'—')+'</text>';
   });
-  const EX=A.filter(a=>!a.line);
-  if(EX.length)s+='<text x="500" y="578" text-anchor="middle" fill="#fff" font-size="15">★ '+esc(t('q4Leaders').replace(/\s*\(.*\)/,''))+': '+esc(EX.map(a=>a.name).join('، '))+'</text>';
+  const EX=A.filter(a=>a.role==='late'||a.role==='extra');
+  if(EX.length)s+='<text x="500" y="578" text-anchor="middle" fill="#fff" font-size="15">★ '+esc(ar?'يلحقون بالمدرسة':'Join at the school')+': '+esc(EX.map(a=>a.name).join('، '))+'</text>';
   X.forEach(function(x,i){
     s+='<path d="M'+x+','+(EX.length?588:572)+' L'+x+',604" stroke="#f5b83d" stroke-width="2" fill="none" marker-end="url(#ah)"><animate attributeName="opacity" values="1;.5;1" dur="1.8s" repeatCount="indefinite"/></path>';
   });
