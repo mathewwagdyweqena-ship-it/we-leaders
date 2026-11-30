@@ -111,7 +111,7 @@ header .brand-logo{display:block;margin:0 auto 12px;height:132px}
 .film-big{position:absolute;inset:0;margin:auto;width:86px;height:86px;border-radius:50%;font-size:34px;padding:0;background:rgba(255,255,255,.2);backdrop-filter:blur(6px);border:2px solid #fff9}
 .film-bar{position:absolute;left:0;right:0;bottom:0;height:5px;background:#ffffff22;direction:ltr}
 #filmProg{height:100%;width:0;background:linear-gradient(90deg,#8054c7,#27cf8f)}
-.tbl{border-collapse:collapse;width:100%;min-width:520px;font-size:14px}.tbl th,.tbl td{border:1px solid var(--line);padding:8px 10px;text-align:center}.tbl th{background:#ffffff0d}.tbl th.off{color:#ff9b9b}
+.tbl{border-collapse:collapse;width:100%;min-width:520px;font-size:14px}.tbl th,.tbl td{border:1px solid var(--line);padding:8px 10px;text-align:center}.tbl th{background:#ffffff0d}.tbl th.off{color:#ff9b9b}.tbl th.today{background:#27966b55;color:#fff}.tbl th small{opacity:.8;font-weight:normal}
 .film-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:8px}
 .mind-wrap{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:18px;padding:10px;margin-top:12px}
@@ -153,42 +153,10 @@ header .brand-logo{display:block;margin:0 auto 12px;height:132px}
 </section>
 
 <section id="students" class="hidden">
-  <div class="edit-only">
-  <h2 data-i18n="addStudent">إضافة طالب جديد</h2>
-  <div class="grid">
-    <div>
-      <label data-i18n="studentName">اسم الطالب</label>
-      <input id="name" data-placeholder="namePlaceholder" placeholder="اسم الطالب">
-    </div>
-    <div>
-      <label data-i18n="grade">الصف</label>
-      <select id="grade">
-        <option value="g1">الصف الأول</option>
-        <option value="g2">الصف الثاني</option>
-        <option value="g3">الصف الثالث</option>
-      </select>
-    </div>
-    <div>
-      <label data-i18n="group">المجموعة</label>
-      <select id="group">
-        <option value="1">المجموعة الأولى</option>
-        <option value="2">المجموعة الثانية</option>
-        <option value="3">المجموعة الثالثة</option>
-        <option value="4">المجموعة الرابعة</option>
-      </select>
-    </div>
-    <div>
-      <label data-i18n="gender">النوع</label>
-      <select id="gender">
-        <option value="boy" data-i18n="boy">ولد</option>
-        <option value="girl" data-i18n="girl">بنت</option>
-      </select>
-    </div>
-  </div>
-  <button onclick="addStudent()" data-i18n="add">إضافة الطالب</button>
-  </div>
-  <h2 data-i18n="studentList">قائمة الطلاب</h2>
-  <div id="studentList"></div>
+  <h2 data-i18n="studentsTitle">الطلاب — المجموعات الأربع</h2>
+  <p class="muted edit-only" data-i18n="groupBoxHint"></p>
+  <div id="groupBoxes" class="grid"></div>
+  <div class="edit-only" style="margin-top:12px"><button onclick="saveGroups()" data-i18n="saveGroups">حفظ المجموعات</button></div>
 </section>
 
 <section id="groups" class="hidden">
@@ -349,7 +317,7 @@ header .brand-logo{display:block;margin:0 auto 12px;height:132px}
 <footer>
   <div class="foot-name">Created by <strong>Mathew Wagdy</strong></div>
   <div class="foot-sub">Student at WE School Qena</div>
-  <div style="margin-top:6px;font-size:11px;opacity:.5">v9 · 30/11</div>
+  <div style="margin-top:6px;font-size:11px;opacity:.5">v10 · 30/11</div>
 </footer>
 
 <script>
@@ -391,7 +359,7 @@ function K(a,tt){ // keyframes [[t,v],...]
 /* ---------- الكاميرا ---------- */
 var CX=[[0,0],[7,0],[20,3],[27,0],[30,-2],[40,0],[44,0]];
 var CH=[[0,9],[7,2.6],[20,2.1],[27,2.4],[30,3.4],[40,4.6],[44,4.6]];
-var CZ=[[0,-14],[7,-3],[20,14],[27,16],[30,17],[40,19],[44,19]];
+var CZ=[[0,-14],[7,-3],[20,9],[27,10.5],[30,12],[40,19],[44,19]];
 var HOR=[[0,300],[7,330],[20,330],[27,336],[44,340]];
 function cam(tt){return {x:K(CX,tt)+Math.sin(tt*1.3)*.05,h:K(CH,tt)+Math.sin(tt*1.9)*.03,z:K(CZ,tt),hor:K(HOR,tt)+Math.sin(tt*2.3)*1.5,f:880}}
 var CAM;
@@ -451,7 +419,7 @@ function build(){
   function mk(sd,x,z){var girl=rnd(sd)>.5;people.push({x:x+(rnd(sd+1)-.5)*.2,z:z,o:{skin:SKIN[(sd*3|0)%4],hair:HAIR[(sd|0)%4],shirt:SHIRT[(sd|0)%3],girl:girl,front:false,ph:0}})}
   for(i=0;i<2;i++)for(r=0;r<7;r++)for(n=-2;n<=2;n++)mk(i*100+r*10+n+7,lx[i]+n*1.25,7+r*2.7);
   // الطابور الثالث بالعرض: صفوف عريضة قدّام الإذاعة
-  for(r=0;r<3;r++)for(n=-5;n<=6;n++)mk(300+r*20+n+7,(n-.5)*.9,19.5+r*2.7);
+  for(r=0;r<3;r++)for(n=-5;n<=6;n++)mk(300+r*20+n+7,(n-.5)*.9,15.5+r*2.7);
   D.crowd=people;
   // القادة: الأول في مقدمة الطابور، الثاني في النص، الثالث في الآخر
   var perLine=[0,0,0],ZS=[27.5,17.5,8.2],OUT=[-1,1,1];
@@ -459,7 +427,7 @@ function build(){
     var sl=(L.role==='line')?perLine[L.line-1]++:0,li=L.line-1,side=li===1?-1:1;
     L.x0=lx[li]+side*3.4;L.z0=ZS[Math.min(sl,2)];
     if(li===2){L.x0=[5.8,0,-5.8][Math.min(sl,2)];L.z0=27.5;side=L.x0>=0?1:-1}
-    if(L.role==='backR'||L.role==='backC'||L.role==='backL'){side=L.role==='backL'?-1:1;L.x0=L.role==='backC'?0:side*5.7;L.z0=16.5;L.path=[[L.x0,L.z0]].concat(L.role==='backC'?[[5.7,L.z0]]:[]).concat([[side*5.7,31],[side*9.5,33],[side*9.5,40],[(k-(D.leaders.length-1)/2)*1.2,49]])}
+    if(L.role==='backR'||L.role==='backC'||L.role==='backL'){side=L.role==='backL'?-1:1;L.x0=L.role==='backC'?0:side*5.7;L.z0=11.05;L.path=[[L.x0,L.z0]].concat(L.role==='backC'?[[5.7,L.z0]]:[]).concat([[side*5.7,31],[side*9.5,33],[side*9.5,40],[(k-(D.leaders.length-1)/2)*1.2,49]])}
     else L.path=li===2?[[L.x0,L.z0],[L.x0,31],[side*9.5,33],[side*9.5,40],[(k-(D.leaders.length-1)/2)*1.2,49]]
                  :[[L.x0,L.z0],[side*9.8,L.z0],[side*9.5,33],[side*9.5,40],[(k-(D.leaders.length-1)/2)*1.2,49]];
     L.skin=SKIN[k%4];L.hair=HAIR[k%4];
@@ -610,6 +578,7 @@ function plan(tt){
   c.fillStyle='#fff';c.font='16px Tahoma,sans-serif';c.textAlign='center';c.fillText(isAr()?'مدخل المدرسة':'School entrance',dx,dy+28);
   // القادة يتحركون
   D.leaders.forEach(function(L,k){
+    if(L.pi<0)return;
     var ri=L.pi%n,tgt=rooms[ri],q=ease(seg(tt,42.8+k*.25,46.5+k*.25));
     if(q<=0)return;
     var sx=dx,sy=dy+40;
@@ -724,9 +693,9 @@ var Audio={ctx:null,master:null,verb:null,timer:0,next:0,bar:0,muted:false,on:fa
   F:function(m){return 440*Math.pow(2,(m-69)/12)},
   init:function(){
     if(this.ctx)return true;var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
-    var x=this.ctx=new AC();this.master=x.createGain();this.master.gain.value=0;this.master.connect(x.destination);
-    var len=x.sampleRate*3.6,buf=x.createBuffer(2,len,x.sampleRate);
-    for(var ch=0;ch<2;ch++){var d=buf.getChannelData(ch);for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6)}
+    var x=this.ctx=new AC();this.master=x.createGain();this.master.gain.value=0;var cp=x.createDynamicsCompressor();this.master.connect(cp);cp.connect(x.destination);
+    var len=x.sampleRate*4.5,buf=x.createBuffer(2,len,x.sampleRate);
+    for(var ch=0;ch<2;ch++){var d=buf.getChannelData(ch);for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.2)}
     this.verb=x.createConvolver();this.verb.buffer=buf;var vg=x.createGain();vg.gain.value=.55;this.verb.connect(vg);vg.connect(this.master);
     this.dry=x.createGain();this.dry.gain.value=.7;this.dry.connect(this.master);
     return true},
@@ -743,15 +712,32 @@ var Audio={ctx:null,master:null,verb:null,timer:0,next:0,bar:0,muted:false,on:fa
     o.type='sine';o.frequency.setValueAtTime(b,t0);o.frequency.exponentialRampToValueAtTime(b*1.35,t0+.09);o.frequency.exponentialRampToValueAtTime(b*.9,t0+.18);
     g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.025,t0+.03);g.gain.exponentialRampToValueAtTime(.0001,t0+.2);
     o.connect(g);this.out(g);o.start(t0);o.stop(t0+.25)},
+  pluck:function(m,t0,vol,pan){
+    var x=this.ctx,o=x.createOscillator(),o2=x.createOscillator(),g=x.createGain(),f=x.createBiquadFilter(),p=x.createStereoPanner?x.createStereoPanner():null;
+    o.type='triangle';o2.type='sine';o.frequency.value=this.F(m);o2.frequency.value=this.F(m+12);
+    f.type='lowpass';f.frequency.setValueAtTime(3200,t0);f.frequency.exponentialRampToValueAtTime(700,t0+1.4);
+    g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.012);g.gain.exponentialRampToValueAtTime(.0001,t0+2.2);
+    var g2=x.createGain();g2.gain.value=.18;o2.connect(g2);g2.connect(f);o.connect(f);f.connect(g);
+    if(p){p.pan.value=pan||0;g.connect(p);this.out(p)}else this.out(g);
+    o.start(t0);o2.start(t0);o.stop(t0+2.4);o2.stop(t0+2.4)},
   sched:function(){
-    var x=this.ctx,CH=[[48,55,59,64],[45,52,57,60],[41,48,53,57],[43,50,55,59]], PEN=[72,74,76,79,81,84];
-    while(this.next<x.currentTime+1.2){
-      var t0=this.next,c=CH[this.bar%4];
-      c.forEach(function(m,i){Audio.note(m,t0,7.5,'triangle',.05,2.2,700+i*120)});
-      Audio.note(c[0]-12,t0,7.5,'sine',.07,1.6,300);
-      for(var k=0;k<4;k++)if(Math.random()<.8)Audio.bell(PEN[(Math.random()*PEN.length)|0],t0+1+k*1.6+Math.random()*.4,.05);
-      if(Math.random()<.7){var cb=t0+Math.random()*5;Audio.chirp(cb);if(Math.random()<.6)Audio.chirp(cb+.28)}
-      this.next+=6.4;this.bar++;
+    var x=this.ctx,B=.8,
+      CH=[[48,55,59,64],[45,52,57,60],[41,48,53,57],[43,50,55,59]],
+      ARP=[0,1,2,3,2,1,2,1],PEN=[72,74,76,79,81,84,86];
+    while(this.next<x.currentTime+1.5){
+      var t0=this.next,c=CH[this.bar%4],i;
+      // أوتار ناعمة + باص هادي
+      c.forEach(function(m,j){Audio.note(m,t0,8,'triangle',.034,2.4,650+j*110)});
+      Audio.note(c[0]-12,t0,8,'sine',.06,1.2,260);
+      // عزف متكسّر هادي (أربيجيو)
+      for(i=0;i<8;i++){
+        var m=c[ARP[i]]+12+(i>3?12:0);
+        Audio.pluck(m,t0+i*B,.045,Math.sin(i*.8)*.5);
+      }
+      // لحن بسيط بين الحين والحين
+      for(i=0;i<4;i++)if(Math.random()<.65)Audio.bell(PEN[(Math.random()*PEN.length)|0],t0+i*2*B+B*.5,.04);
+      if(Math.random()<.6){var cb=t0+Math.random()*5;Audio.chirp(cb);if(Math.random()<.5)Audio.chirp(cb+.3)}
+      this.next+=8*B;this.bar++;
     }},
   start:function(){
     if(!this.init())return;var x=this.ctx;if(x.state==='suspended')x.resume();
@@ -982,8 +968,8 @@ fcMove:"{g} moves to {s}",fcLeaders:"Today's platform leaders",fcToday:"Today's 
 guideDesc:"A short film showing today's arrangement. It updates automatically every school day: each group moves to the next place.",
 mapTitle:"Mind map of today's arrangement"});
 
-Object.assign(translations.ar,{allLbl:"كل القادة مرة واحدة (اكتب بعد كل اسم: ولد أو بنت)",allHint:"افصل بين الأسماء بفاصلة، مثال: أحمد ولد، مريم بنت، مينا ولد. أول 9 يتوزعوا على الطوابير (3 في كل طابور) والباقي قادة إضافيون. لو كتبت هنا، الخانات اللي تحتها بتتجاهل.",q4Leaders:"قادة إضافيون (يدخلوا المدرسة بس)",girlsLbl:"أسماء البنات من القادة (افصل بفاصلة)",defPlaces:"سلم أول - ولاد، سلم أول - بنات، سلم تاني - ولاد، سلم تاني - بنات، سلم تالت - ولاد، سلم تالت - بنات، طرقة الدور الأول ×2، طرقة الدور التاني ×2",leaderWord:"قائد",filmResume:"▶ متابعة",weekTitle:"الأيام القادمة",q1Leaders:"قادة الطابور الأول",q2Leaders:"قادة الطابور الثاني",q3Leaders:"قادة الطابور الثالث",placesLbl:"أماكن القادة في المدرسة (افصل بينها بفاصلة، وللمكان اللي فيه قائدين اكتب ×2 بعد الاسم)",cfgHint:"اكتب ثلاثة أسماء في كل خانة بفاصلة: الأول في مقدمة الطابور، الثاني في النص، الثالث في الآخر. كل يوم ينتقل كل قائد للمكان التالي حسب التاريخ.",noLeaders:"أضف أسماء القادة من الإعدادات بالأسفل.",leaderCol:"القائد",weekendNote:"هذا اليوم إجازة (الجمعة/السبت).",guideDesc:"فيلم قصير: طابور الصباح ثم القادة يتجهون إلى أماكنهم في المدرسة. الترتيب يتغيّر تلقائيًا حسب تاريخ اليوم.",mapTitle:"الخريطة الذهنية لترتيب اليوم"});
-Object.assign(translations.en,{allLbl:"All leaders at once (write boy or girl after each name)",allHint:"Separate names with commas, e.g. Ahmed boy, Mariam girl. The first 9 are split over the lines (3 each); the rest are extra leaders. If filled, the boxes below are ignored.",q4Leaders:"Extra leaders (enter the school only)",girlsLbl:"Names of the girl leaders (comma separated)",defPlaces:"Stairs 1 - Boys, Stairs 1 - Girls, Stairs 2 - Boys, Stairs 2 - Girls, Stairs 3 - Boys, Stairs 3 - Girls, First floor corridor ×2, Second floor corridor ×2",leaderWord:"Leader",filmResume:"▶ Resume",weekTitle:"Upcoming days",q1Leaders:"First line leaders",q2Leaders:"Second line leaders",q3Leaders:"Third line leaders",placesLbl:"Leaders' places in the school (comma separated)",cfgHint:"Put three names per box, comma separated: first at the head of the line, second in the middle, third at the end. Each day every leader moves to the next place by date.",noLeaders:"Add the leaders' names in the settings below.",leaderCol:"Leader",weekendNote:"This day is a day off (Fri/Sat).",guideDesc:"A short film: the morning assembly, then the leaders head to their places in the school. The arrangement changes automatically with the date.",mapTitle:"Mind map of today's arrangement"});
+Object.assign(translations.ar,{studentsTitle:"الطلاب — المجموعات الأربع",groupBoxHint:"اكتب أو الصق أسماء كل مجموعة (بفاصلة أو سطر لكل اسم). اكتب بعد الاسم ولد أو بنت، ولو ما كتبتش بحاول أعرف من الاسم.",saveGroups:"حفظ المجموعات",autoGender:"أسماء اتحدد نوعها تلقائيًا",girlWord:"قائدة إضافية",boyWord:"قائد إضافي",offDay:"راحة اليوم",waGroups:"عدّل أسماء المجموعات",waCfg:"عدّل القادة أو الأماكن",weekendNote:"اليوم إجازة (الجمعة/السبت). المعروض آخر ترتيب دراسي.",allLbl:"كل القادة مرة واحدة (اكتب بعد كل اسم: ولد أو بنت)",allHint:"افصل بين الأسماء بفاصلة، مثال: أحمد ولد، مريم بنت، مينا ولد. أول 9 يتوزعوا على الطوابير (3 في كل طابور) والباقي قادة إضافيون. لو كتبت هنا، الخانات اللي تحتها بتتجاهل.",q4Leaders:"قادة إضافيون (يدخلوا المدرسة بس)",girlsLbl:"أسماء البنات من القادة (افصل بفاصلة)",defPlaces:"سلم أول - ولاد، سلم أول - بنات، سلم تاني - ولاد، سلم تاني - بنات، سلم تالت - ولاد، سلم تالت - بنات، طرقة الدور الأول ×2، طرقة الدور التاني ×2",leaderWord:"قائد",filmResume:"▶ متابعة",weekTitle:"الأيام القادمة",q1Leaders:"قادة الطابور الأول",q2Leaders:"قادة الطابور الثاني",q3Leaders:"قادة الطابور الثالث",placesLbl:"أماكن القادة في المدرسة (افصل بينها بفاصلة، وللمكان اللي فيه قائدين اكتب ×2 بعد الاسم)",cfgHint:"اكتب ثلاثة أسماء في كل خانة بفاصلة: الأول في مقدمة الطابور، الثاني في النص، الثالث في الآخر. كل يوم ينتقل كل قائد للمكان التالي حسب التاريخ.",noLeaders:"أضف أسماء القادة من الإعدادات بالأسفل.",leaderCol:"القائد",weekendNote:"هذا اليوم إجازة (الجمعة/السبت).",guideDesc:"فيلم قصير: طابور الصباح ثم القادة يتجهون إلى أماكنهم في المدرسة. الترتيب يتغيّر تلقائيًا حسب تاريخ اليوم.",mapTitle:"الخريطة الذهنية لترتيب اليوم"});
+Object.assign(translations.en,{studentsTitle:"Students — the four groups",groupBoxHint:"Write or paste each group's names (comma or one per line). Add boy or girl after the name; otherwise I guess from the name.",saveGroups:"Save groups",autoGender:"names guessed automatically",girlWord:"Extra girl leader",boyWord:"Extra boy leader",offDay:"Day off duty",waGroups:"edited the groups",waCfg:"edited leaders or places",weekendNote:"Day off (Fri/Sat). Showing the last school day.",allLbl:"All leaders at once (write boy or girl after each name)",allHint:"Separate names with commas, e.g. Ahmed boy, Mariam girl. The first 9 are split over the lines (3 each); the rest are extra leaders. If filled, the boxes below are ignored.",q4Leaders:"Extra leaders (enter the school only)",girlsLbl:"Names of the girl leaders (comma separated)",defPlaces:"Stairs 1 - Boys, Stairs 1 - Girls, Stairs 2 - Boys, Stairs 2 - Girls, Stairs 3 - Boys, Stairs 3 - Girls, First floor corridor ×2, Second floor corridor ×2",leaderWord:"Leader",filmResume:"▶ Resume",weekTitle:"Upcoming days",q1Leaders:"First line leaders",q2Leaders:"Second line leaders",q3Leaders:"Third line leaders",placesLbl:"Leaders' places in the school (comma separated)",cfgHint:"Put three names per box, comma separated: first at the head of the line, second in the middle, third at the end. Each day every leader moves to the next place by date.",noLeaders:"Add the leaders' names in the settings below.",leaderCol:"Leader",weekendNote:"This day is a day off (Fri/Sat).",guideDesc:"A short film: the morning assembly, then the leaders head to their places in the school. The arrangement changes automatically with the date.",mapTitle:"Mind map of today's arrangement"});
 
 const cloud=!!(window.FB_CONFIG&&window.FB_CONFIG.apiKey);
 let logs=[],unsubLog=null,firstLog=true,firstAdmins=true,canEdit=!cloud,role='visitor',curUser=null,managers=[],authMsg='',unsubAdmins=null;
@@ -1017,6 +1003,14 @@ function load(){
 }
 function saveLocal(){
   try{localStorage.setItem(KEY,JSON.stringify(cloud?{lang}:{students,cfg,lang}))}catch(e){}
+}
+window.WA_CONFIG=window.WA_CONFIG||{phone:'',key:''}; // رقم الواتس ومفتاح CallMeBot (انظر الشرح)
+function notifyChange(what){
+  try{
+    const c=window.WA_CONFIG;if(!c.phone||!c.key||!cloud||role==='owner'||!curUser)return;
+    const txt='WE LEADERS: '+String(curUser.email)+' '+what;
+    fetch('https://api.callmebot.com/whatsapp.php?phone='+encodeURIComponent(c.phone)+'&text='+encodeURIComponent(txt)+'&apikey='+encodeURIComponent(c.key),{mode:'no-cors'}).catch(()=>{});
+  }catch(e){}
 }
 function save(){
   saveLocal();
@@ -1060,21 +1054,18 @@ function toggleLanguage(){
   renderAll();
 }
 
-function addStudent(){
+function saveGroups(){
   if(!allowed())return;
-  const name=$('name').value.trim();
-  if(!name){toast(t('writeName'));$('name').focus();return}
-  students.push({
-    id:Date.now()+'-'+Math.random().toString(36).slice(2,7),
-    name:name,
-    grade:$('grade').value,
-    group:$('group').value,
-    gender:$('gender').value
-  });
-  $('name').value='';
-  save();
-  renderAll();
-  toast(t('added'));
+  const old=students.slice(),out=[];let unk=0;
+  for(let n=1;n<=4;n++){
+    splitList($('gbox'+n).value).forEach(x=>{
+      const p=parseLeader(x);if(p.unk)unk++;
+      const ex=old.find(o=>o.name===p.name&&String(o.group)===String(n));
+      out.push({id:ex?ex.id:Date.now()+'-'+Math.random().toString(36).slice(2,7),name:p.name,grade:ex?ex.grade:'g1',group:String(n),gender:p.girl?'girl':'boy'});
+    });
+  }
+  students=out;save();renderAll();toast(t('added')+(unk?' · '+unk+' '+t('autoGender'):''));
+  notifyChange(t('waGroups'));
 }
 
 function deleteStudent(id){
@@ -1105,22 +1096,21 @@ function randomize(){
 }
 
 function renderStudents(){
-  const box=$('studentList');
-  if(!students.length){box.innerHTML='<p class="muted">'+esc(t('empty'))+'</p>';return}
-  const row=s=>'<div class="student'+(s.gender==='girl'?' girl':'')+'">'+
-    '<div><strong>'+esc(s.name)+'</strong> '+
-    '<span class="badge">'+esc(gradeNames[lang][s.grade]||'')+'</span> '+
-    '<span class="badge">'+esc(t(s.gender==='girl'?'girl':'boy'))+'</span></div>'+
-    '<button class="danger edit-only" data-del="'+esc(s.id)+'">'+esc(t('delete'))+'</button></div>';
+  if(document.activeElement&&/^gbox/.test(document.activeElement.id))return;
   let html='';
   for(let n=1;n<=4;n++){
     const list=students.filter(s=>String(s.group)===String(n));
-    if(!list.length)continue;
-    html+='<h3 style="margin:16px 0 6px">'+esc(groupOf(n))+' <span class="badge">'+list.length+'</span></h3>'+list.map(row).join('');
+    const g=list.filter(s=>s.gender==='girl').length;
+    html+='<div class="card"><h3>'+esc(groupOf(n))+' <span class="badge">'+list.length+'</span></h3>'+
+      '<div class="muted small">'+esc(t('boy'))+': '+(list.length-g)+' · '+esc(t('girl'))+': '+g+'</div>'+
+      '<textarea class="edit-only" id="gbox'+n+'" rows="5" style="margin-top:8px"></textarea>'+
+      '<div style="margin-top:8px">'+(list.length?list.map(s=>'<div class="student'+(s.gender==='girl'?' girl':'')+'"><span>'+esc(s.name)+'</span><span class="badge">'+esc(t(s.gender==='girl'?'girl':'boy'))+'</span></div>').join(''):'<span class="muted">—</span>')+'</div></div>';
   }
-  const rest=students.filter(s=>![1,2,3,4].includes(+s.group));
-  if(rest.length)html+=rest.map(row).join('');
-  box.innerHTML=html;
+  const act=document.activeElement&&document.activeElement.id;
+  $('groupBoxes').innerHTML=html;
+  for(let n=1;n<=4;n++){
+    $('gbox'+n).value=students.filter(s=>String(s.group)===String(n)).map(s=>s.name+' '+t(s.gender==='girl'?'girl':'boy')).join('\n');
+  }
 }
 
 function renderGroups(){
@@ -1158,8 +1148,13 @@ window.getLang=function(){return lang};
 function mod(n,m){return ((n%m)+m)%m}
 function dayNum(d){return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)}
 function isWeekend(d){const w=d.getDay();return w===5||w===6}
+function schoolIdx(d){ // رقم اليوم الدراسي (الأحد–الخميس فقط) ثابت لكل تاريخ
+  let x=d;while(isWeekend(x))x=addDays(x,-1);
+  const w=x.getDay(),ds=dayNum(x);return Math.floor((ds+4)/7)*5+w;
+}
+function nextSchool(d,step){let x=addDays(d,step);while(isWeekend(x))x=addDays(x,step);return x}
 function today0(){const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())}
-let viewDate=today0();
+let viewDate=(function(){let d=today0();while(isWeekend(d))d=addDays(d,1);return d})();
 function addDays(d,n){return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n)}
 function dayText(d){
   try{return d.toLocaleDateString(lang==='ar'?'ar-EG':'en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}catch(e){return ''}
@@ -1168,8 +1163,8 @@ function dayShort(d){
   try{return d.toLocaleDateString(lang==='ar'?'ar-EG':'en-GB',{weekday:'short',day:'numeric',month:'numeric'})}catch(e){return ''}
 }
 function isoDay(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-function dayShift(n){viewDate=addDays(viewDate,n);filmReset();renderAll()}
-function dayToday(){viewDate=today0();filmReset();renderAll()}
+function dayShift(n){viewDate=nextSchool(viewDate,n<0?-1:1);filmReset();renderAll()}
+function dayToday(){let d=today0();if(isWeekend(d))d=nextSchool(d,1);viewDate=d;filmReset();renderAll()}
 function dayPickSet(v){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');if(!m)return;viewDate=new Date(+m[1],+m[2]-1,+m[3]);filmReset();renderAll()}
 
 function splitList(x){return String(x||'').split(/[,،\n]+/).map(v=>v.trim()).filter(Boolean)}
@@ -1178,13 +1173,23 @@ function parseLeader(x){
   if(m)return {name:m[1].trim(),girl:/^(بنت|بنات|أنثى|انثى|girl)$/i.test(m[2])};
   m=/^(.+?)\s*[\-–(]\s*(ب|و)\s*\)?$/.exec(x);
   if(m)return {name:m[1].trim(),girl:m[2]==='ب'};
-  return {name:x,girl:false,unk:true};
+  return {name:x,girl:guessGirl(x),unk:true};
 }
+const FEM=new Set('مريم مارينا ماريا ماري سارة سارا منى هدى هنا هناء نور نورهان نورا ندى رنا رانيا ريم شهد جنى جني ملك ياسمين يارا فرح فريدة فاطمة عائشة عايشة آية اية أسماء اسماء ايمان إيمان رحمة رحمه رهف دانا داليا دينا دعاء سلمى سلمي سمر سميرة شيماء ضحى ضحي عبير علا غادة لمياء لينا ليلى ليلي مي ميار ميرنا ميريت مروة مرام منة منه هبة هبه هاجر هالة هيا وفاء يمنى يسرا كريستينا فيرينا فيروز ايريني إيريني ايرين مارتينا مونيكا فيبي ماريان ميراي سوزان سوسن جوليا جيسيكا كاترين تريزا ثيودورا بسمة بسمه تسنيم زينب زهرة نانسي نيرمين نهى نهي نجلاء أميرة اميرة سهيلة سالي ساندي ساره'.split(' '));
+const MALE_TA=new Set('حمزة طلحة أسامة اسامة معاوية عبيدة قتيبة'.split(' '));
+function guessGirl(n){const f=String(n).trim().split(/\s+/)[0];if(FEM.has(f))return true;if(/[ةه]$/.test(f)&&!MALE_TA.has(f)&&f.length>3&&/ة$/.test(f))return true;return false}
 function leaderList(){
   const out=[],all=splitList(cfg.all);
-  if(all.length){all.forEach((x,i)=>{const p=parseLeader(x);out.push({name:p.name,girl:p.girl,line:i<9?Math.floor(i/3)+1:0})});return out}
+  if(all.length){all.forEach((x,i)=>{const p=parseLeader(x);out.push({name:p.name,girl:p.girl,line:i<9?Math.floor(i/3)+1:0})})}else{
   [1,2,3].forEach(i=>{const a=splitList(cfg['q'+i]);for(let k=0;k<3;k++){const p=a[k]?parseLeader(a[k]):{name:t('leaderWord')+' '+((i-1)*3+k+1),girl:false};out.push({name:p.name,girl:p.girl,line:i})}});
-  splitList(cfg.q4).forEach(n=>{const p=parseLeader(n);out.push({name:p.name,girl:p.girl,line:0})});
+  splitList(cfg.q4).forEach(n=>{const p=parseLeader(n);out.push({name:p.name,girl:p.girl,line:0})});}
+  // نضيف قادة من برا تلقائيًا لو أماكن البنات/الولاد ناقصة
+  const E=placeEntries(),need=g=>E.filter(e=>e.g===g).reduce((a,e)=>a+e.cap,0);
+  const have=g=>out.filter(l=>!!l.girl===(g==='g')).length;
+  for(let k=have('g'),w=1;k<need('g');k++,w++)out.push({name:t('girlWord')+' '+w,girl:true,line:0,auto:1});
+  for(let k=have('b'),w=1;k<need('b');k++,w++)out.push({name:t('boyWord')+' '+w,girl:false,line:0,auto:1});
+  const total=E.reduce((a,e)=>a+e.cap,0);
+  for(let w=out.filter(l=>l.auto&&!l.girl).length+1;out.length<total;w++)out.push({name:t('boyWord')+' '+w,girl:false,line:0,auto:1});
   return out;
 }
 function isGirl(n){return splitList(cfg.girls).indexOf(n)>=0}
@@ -1208,16 +1213,12 @@ function assignDay(n,L,E,S){
   // الأماكن المخصصة للبنات/الولاد أولًا حتى لا يبقى سلم فاضي
   const order=[];for(let k=0;k<ns;k++)if(E[S[k]].g)order.push(k);for(let k=0;k<ns;k++)if(!E[S[k]].g)order.push(k);
   if(nl)order.forEach(k=>tryK(k,{}));
-  return L.map((l,i)=>{
-    if(matchL[i]>=0)return S[matchL[i]];
-    let k=mod(i+n,ns),t2=0;while(t2<ns&&!ok(i,k)){k=(k+1)%ns;t2++}
-    return S[k];
-  });
+  return L.map((l,i)=>matchL[i]>=0?S[matchL[i]]:-1);
 }
 function assign(d){
-  const L=leaderList(),E=placeEntries(),Pl=E.map(e=>e.name),S=slotList(),n=dayNum(d);
+  const L=leaderList(),E=placeEntries(),Pl=E.map(e=>e.name),S=slotList(),n=schoolIdx(d);
   const cur=assignDay(n,L,E,S),prv=assignDay(n-1,L,E,S);
-  return L.map((l,i)=>({name:l.name,line:l.line,idx:i,girl:!!(l.girl||isGirl(l.name)),role:l.line?(i===2?'backR':i===6?'backC':i===7?'backL':(i===5||i===8)?'late':'line'):'extra',pi:cur[i],place:Pl[cur[i]],prev:Pl[prv[i]]}));
+  return L.map((l,i)=>({name:l.name,line:l.line,idx:i,girl:!!(l.girl||isGirl(l.name)),role:l.line?(i===2?'backR':i===6?'backC':i===7?'backL':(i===5||i===8)?'late':'line'):'extra',pi:cur[i],place:cur[i]>=0?Pl[cur[i]]:t('offDay'),prev:prv[i]>=0?Pl[prv[i]]:t('offDay')}));
 }
 function lineName(i){return t('line'+i)}
 window.filmData=function(){
@@ -1229,7 +1230,7 @@ window.filmData=function(){
 function saveCfg(){
   if(!allowed())return;
   cfg={r:$('cfgR').value.trim(),l:$('cfgL').value.trim(),q1:$('cfgQ1').value.trim(),q2:$('cfgQ2').value.trim(),q3:$('cfgQ3').value.trim(),q4:$('cfgQ4').value.trim(),all:$('cfgAll').value.trim(),girls:$('cfgGirls').value.trim(),pl:$('cfgPl').value.trim()};
-  save();renderAll();toast(t('cfgSaved'));
+  save();renderAll();toast(t('cfgSaved'));notifyChange(t('waCfg'));
 }
 function renderCfg(){
   
@@ -1248,12 +1249,14 @@ function renderDay(){
   let html='<div class="card"><h3>🎤 '+esc(t('mindCenter'))+'</h3><div class="muted small">'+esc(t('leaderRight'))+': '+esc(cfg.r||'—')+'<br>'+esc(t('leaderLeft'))+': '+esc(cfg.l||'—')+'</div></div>';
   html+=A.length?A.map(a=>'<div class="card"><h3>'+esc(a.name)+'</h3><div><span class="badge">'+esc(lineName(a.line))+'</span></div><div class="small" style="margin-top:8px">📍 '+esc(a.place)+'</div><div class="muted small">'+esc(t('from'))+' '+esc(a.prev)+'</div></div>').join(''):'<p class="muted">'+esc(t('noLeaders'))+'</p>';
   $('roster').innerHTML=html;
-  // جدول 7 أيام
-  let h='<tr><th>'+esc(t('leaderCol'))+'</th>';
-  const days=[];for(let i=0;i<7;i++)days.push(addDays(viewDate,i));
-  days.forEach(d=>{h+='<th'+(isWeekend(d)?' class="off"':'')+'>'+esc(dayShort(d))+'</th>'});
-  h+='</tr>';
-  const L=leaderList(),Pl=placeList(),WA=days.map(d=>assign(d));
+  // جدول الأسبوع الدراسي: الأحد إلى الخميس (من غير الجمعة والسبت)
+  let st=addDays(viewDate,-viewDate.getDay());if(isWeekend(viewDate))st=nextSchool(viewDate,1);
+  st=addDays(st,-st.getDay());
+  const days=[0,1,2,3,4].map(i=>addDays(st,i)),td=today0();
+  const wk=d=>{try{return d.toLocaleDateString(lang==='ar'?'ar-EG':'en-GB',{weekday:'long'})}catch(e){return ''}};
+  const dm=d=>{try{return d.toLocaleDateString(lang==='ar'?'ar-EG':'en-GB',{day:'numeric',month:'long'})}catch(e){return ''}};
+  let h='<tr><th>'+esc(t('leaderCol'))+'</th>'+days.map(d=>'<th'+(dayNum(d)===dayNum(td)?' class="today"':'')+'>'+esc(wk(d))+'<br><small>'+esc(dm(d))+'</small></th>').join('')+'</tr>';
+  const L=leaderList(),WA=days.map(d=>assign(d));
   L.forEach((l,i)=>{h+='<tr><td><strong>'+esc(l.name)+(l.line?'':' ★')+'</strong></td>'+WA.map(a=>'<td>'+esc(a[i].place)+'</td>').join('')+'</tr>'});
   $('weekTbl').innerHTML=h;
   renderMind(A);
@@ -1275,9 +1278,9 @@ function renderMind(A){
   // الطوابير
   X.forEach(function(x,i){
     const L=A.filter(a=>a.line===i+1&&a.role==='line');
-    s+='<text x="'+x+'" y="352" text-anchor="middle" fill="#8fd3ff" font-size="22" font-weight="bold">'+esc(lineName(i+1))+'</text>';
+    s+='<text x="'+x+'" y="'+(i===2?392:352)+'" text-anchor="middle" fill="#8fd3ff" font-size="22" font-weight="bold">'+esc(lineName(i+1))+'</text>';
     if(i===2){
-      for(let r=0;r<3;r++)for(let c=-5;c<=6;c++)s+='<circle cx="'+(x+(c-.5)*22)+'" cy="'+(392+r*26)+'" r="8" fill="#e8efff" opacity="'+(.85-r*.15)+'"/>';
+      for(let r=0;r<3;r++)for(let c=-5;c<=6;c++)s+='<circle cx="'+(x+(c-.5)*22)+'" cy="'+(432+r*26)+'" r="8" fill="#e8efff" opacity="'+(.85-r*.15)+'"/>';
       L.forEach(function(a,k){s+=pill(x+140,492,a.name,110,a.girl)});
     }else{
       for(let r=0;r<4;r++)for(let c=-1;c<=1;c++)s+='<circle cx="'+(x+c*28)+'" cy="'+(392+r*30)+'" r="8" fill="#e8efff" opacity="'+(.8-r*.15)+'"/>';
@@ -1484,6 +1487,7 @@ async function addManager(){
   const ok=res.filter(r=>r.status==='fulfilled').length;
   const bad=res.length-ok;
   if(ok)$('mgrEmail').value='';
+  if(ok)notifyChange('added manager(s): '+fresh.join(', '));
   authMsg=t('mgrAdded').replace('{n}',ok)+(bad?' ('+bad+' '+t('mgrFailed')+')':'');
   renderAuth();
 }
@@ -1491,6 +1495,7 @@ async function addLog(type,target){
   if(role!=='manager'||!curUser)return;
   try{
     await api.fs.addDoc(api.fs.collection(api.db,'log'),{type:type,target:target,by:String(curUser.email).toLowerCase(),at:api.fs.serverTimestamp()});
+    notifyChange(type+' manager '+target);
   }catch(e){}
 }
 $('mgrList').addEventListener('click',async function(e){
