@@ -261,6 +261,7 @@ header .brand-logo{display:block;margin:0 auto 12px;height:132px}
         <button class="secondary" onclick="authLogout()" data-i18n="authLogoutBtn">تسجيل خروج</button>
       </div>
       <button id="resendBtn" class="secondary hidden" style="margin-top:12px" onclick="authResend()" data-i18n="authResendBtn">إعادة إرسال رسالة التفعيل</button>
+      <div id="reqBox" class="hidden" style="margin-top:14px"></div>
     </div>
 
     <div id="authMsg" role="status"></div>
@@ -270,6 +271,11 @@ header .brand-logo{display:block;margin:0 auto 12px;height:132px}
     <div class="stat-box"><b id="stTotal">0</b><span data-i18n="statTotal">إجمالي المديرين</span></div>
     <div class="stat-box"><b id="stActive">0</b><span data-i18n="mgrActive">نشط</span></div>
     <div class="stat-box"><b id="stStopped">0</b><span data-i18n="mgrStopped">موقوف</span></div>
+  </div>
+
+  <div class="adm-card hidden" id="reqCard">
+    <h3><span data-i18n="reqTitle">طلبات الانضمام كمدير</span> <span class="count-pill hidden" id="reqCount"></span></h3>
+    <div id="reqList"></div>
   </div>
 
   <div class="adm-card hidden" id="notifCard">
@@ -309,7 +315,7 @@ header .brand-logo{display:block;margin:0 auto 12px;height:132px}
 <footer>
   <div class="foot-name">Created by <strong>Mathew Wagdy</strong></div>
   <div class="foot-sub">Student at WE School Qena</div>
-  <div style="margin-top:6px;font-size:11px;opacity:.5">v13 · 1/12</div>
+  <div style="margin-top:6px;font-size:11px;opacity:.5">v14 · 1/12</div>
 </footer>
 
 <script>
@@ -960,11 +966,11 @@ fcMove:"{g} moves to {s}",fcLeaders:"Today's platform leaders",fcToday:"Today's 
 guideDesc:"A short film showing today's arrangement. It updates automatically every school day: each group moves to the next place.",
 mapTitle:"Mind map of today's arrangement"});
 
-Object.assign(translations.ar,{defGroupPos:"الطابور الأول، الطابور الثاني، الطابور الثالث، الاحتياط مع الإذاعة",gposLbl:"أماكن وقوف المجموعات (افصل بفاصلة)",groupWeek:"جدول المجموعات للأسبوع",studentsTitle:"الطلاب — المجموعات الأربع",groupBoxHint:"اكتب أو الصق أسماء كل مجموعة (بفاصلة أو سطر لكل اسم). اكتب بعد الاسم ولد أو بنت، ولو ما كتبتش بحاول أعرف من الاسم.",saveGroups:"حفظ المجموعات",autoGender:"أسماء اتحدد نوعها تلقائيًا",girlWord:"قائدة إضافية",boyWord:"قائد إضافي",offDay:"راحة اليوم",waGroups:"عدّل أسماء المجموعات",waCfg:"عدّل القادة أو الأماكن",weekendNote:"اليوم إجازة (الجمعة/السبت). المعروض آخر ترتيب دراسي.",allLbl:"كل القادة مرة واحدة (اكتب بعد كل اسم: ولد أو بنت)",allHint:"افصل بين الأسماء بفاصلة، مثال: أحمد ولد، مريم بنت، مينا ولد. أول 9 يتوزعوا على الطوابير (3 في كل طابور) والباقي قادة إضافيون. لو كتبت هنا، الخانات اللي تحتها بتتجاهل.",q4Leaders:"قادة إضافيون (يدخلوا المدرسة بس)",girlsLbl:"أسماء البنات من القادة (افصل بفاصلة)",defPlaces:"سلم أول - ولاد، سلم أول - بنات، سلم تاني - ولاد، سلم تاني - بنات، سلم تالت - ولاد، سلم تالت - بنات، طرقة الدور الأول ×2، طرقة الدور التاني ×2",leaderWord:"قائد",filmResume:"▶ متابعة",weekTitle:"الأيام القادمة",q1Leaders:"قادة الطابور الأول",q2Leaders:"قادة الطابور الثاني",q3Leaders:"قادة الطابور الثالث",placesLbl:"أماكن القادة في المدرسة (افصل بينها بفاصلة، وللمكان اللي فيه قائدين اكتب ×2 بعد الاسم)",cfgHint:"اكتب ثلاثة أسماء في كل خانة بفاصلة: الأول في مقدمة الطابور، الثاني في النص، الثالث في الآخر. كل يوم ينتقل كل قائد للمكان التالي حسب التاريخ.",noLeaders:"أضف أسماء القادة من الإعدادات بالأسفل.",leaderCol:"القائد",weekendNote:"هذا اليوم إجازة (الجمعة/السبت).",guideDesc:"فيلم قصير: طابور الصباح ثم القادة يتجهون إلى أماكنهم في المدرسة. الترتيب يتغيّر تلقائيًا حسب تاريخ اليوم.",mapTitle:"الخريطة الذهنية لترتيب اليوم"});
-Object.assign(translations.en,{defGroupPos:"First line, Second line, Third line, Reserve beside the radio",gposLbl:"Standing places of the groups (comma separated)",groupWeek:"Groups schedule for the week",studentsTitle:"Students — the four groups",groupBoxHint:"Write or paste each group's names (comma or one per line). Add boy or girl after the name; otherwise I guess from the name.",saveGroups:"Save groups",autoGender:"names guessed automatically",girlWord:"Extra girl leader",boyWord:"Extra boy leader",offDay:"Day off duty",waGroups:"edited the groups",waCfg:"edited leaders or places",weekendNote:"Day off (Fri/Sat). Showing the last school day.",allLbl:"All leaders at once (write boy or girl after each name)",allHint:"Separate names with commas, e.g. Ahmed boy, Mariam girl. The first 9 are split over the lines (3 each); the rest are extra leaders. If filled, the boxes below are ignored.",q4Leaders:"Extra leaders (enter the school only)",girlsLbl:"Names of the girl leaders (comma separated)",defPlaces:"Stairs 1 - Boys, Stairs 1 - Girls, Stairs 2 - Boys, Stairs 2 - Girls, Stairs 3 - Boys, Stairs 3 - Girls, First floor corridor ×2, Second floor corridor ×2",leaderWord:"Leader",filmResume:"▶ Resume",weekTitle:"Upcoming days",q1Leaders:"First line leaders",q2Leaders:"Second line leaders",q3Leaders:"Third line leaders",placesLbl:"Leaders' places in the school (comma separated)",cfgHint:"Put three names per box, comma separated: first at the head of the line, second in the middle, third at the end. Each day every leader moves to the next place by date.",noLeaders:"Add the leaders' names in the settings below.",leaderCol:"Leader",weekendNote:"This day is a day off (Fri/Sat).",guideDesc:"A short film: the morning assembly, then the leaders head to their places in the school. The arrangement changes automatically with the date.",mapTitle:"Mind map of today's arrangement"});
+Object.assign(translations.ar,{reqBtn:"اطلب أن تكون مدير",reqPending:"طلبك وصل للمدير الرئيسي وبيراجعه. هيتفعّل لك لما يوافق.",reqCancel:"إلغاء الطلب",reqSent:"تم إرسال طلبك للمدير الرئيسي.",reqTitle:"طلبات الانضمام كمدير",reqNone:"مفيش طلبات دلوقتي.",reqAccept:"قبول",reqReject:"رفض",reqNew:"{who} طلب أن يكون مديرًا",reqWa:"طلب أن يكون مديرًا",reqAccepted:"تم قبول {who} كمدير",reqRejected:"تم رفض طلب {who}",defGroupPos:"الطابور الأول، الطابور الثاني، الطابور الثالث، الاحتياط مع الإذاعة",gposLbl:"أماكن وقوف المجموعات (افصل بفاصلة)",groupWeek:"جدول المجموعات للأسبوع",studentsTitle:"الطلاب — المجموعات الأربع",groupBoxHint:"اكتب أو الصق أسماء كل مجموعة (بفاصلة أو سطر لكل اسم). اكتب بعد الاسم ولد أو بنت، ولو ما كتبتش بحاول أعرف من الاسم.",saveGroups:"حفظ المجموعات",autoGender:"أسماء اتحدد نوعها تلقائيًا",girlWord:"قائدة إضافية",boyWord:"قائد إضافي",offDay:"راحة اليوم",waGroups:"عدّل أسماء المجموعات",waCfg:"عدّل القادة أو الأماكن",weekendNote:"اليوم إجازة (الجمعة/السبت). المعروض آخر ترتيب دراسي.",allLbl:"كل القادة مرة واحدة (اكتب بعد كل اسم: ولد أو بنت)",allHint:"افصل بين الأسماء بفاصلة، مثال: أحمد ولد، مريم بنت، مينا ولد. أول 9 يتوزعوا على الطوابير (3 في كل طابور) والباقي قادة إضافيون. لو كتبت هنا، الخانات اللي تحتها بتتجاهل.",q4Leaders:"قادة إضافيون (يدخلوا المدرسة بس)",girlsLbl:"أسماء البنات من القادة (افصل بفاصلة)",defPlaces:"سلم أول - ولاد، سلم أول - بنات، سلم تاني - ولاد، سلم تاني - بنات، سلم تالت - ولاد، سلم تالت - بنات، طرقة الدور الأول ×2، طرقة الدور التاني ×2",leaderWord:"قائد",filmResume:"▶ متابعة",weekTitle:"الأيام القادمة",q1Leaders:"قادة الطابور الأول",q2Leaders:"قادة الطابور الثاني",q3Leaders:"قادة الطابور الثالث",placesLbl:"أماكن القادة في المدرسة (افصل بينها بفاصلة، وللمكان اللي فيه قائدين اكتب ×2 بعد الاسم)",cfgHint:"اكتب ثلاثة أسماء في كل خانة بفاصلة: الأول في مقدمة الطابور، الثاني في النص، الثالث في الآخر. كل يوم ينتقل كل قائد للمكان التالي حسب التاريخ.",noLeaders:"أضف أسماء القادة من الإعدادات بالأسفل.",leaderCol:"القائد",weekendNote:"هذا اليوم إجازة (الجمعة/السبت).",guideDesc:"فيلم قصير: طابور الصباح ثم القادة يتجهون إلى أماكنهم في المدرسة. الترتيب يتغيّر تلقائيًا حسب تاريخ اليوم.",mapTitle:"الخريطة الذهنية لترتيب اليوم"});
+Object.assign(translations.en,{reqBtn:"Request to become a manager",reqPending:"Your request reached the owner and is being reviewed.",reqCancel:"Cancel request",reqSent:"Your request was sent to the owner.",reqTitle:"Manager requests",reqNone:"No requests right now.",reqAccept:"Accept",reqReject:"Reject",reqNew:"{who} asked to become a manager",reqWa:"asked to become a manager",reqAccepted:"{who} accepted as manager",reqRejected:"Request of {who} rejected",defGroupPos:"First line, Second line, Third line, Reserve beside the radio",gposLbl:"Standing places of the groups (comma separated)",groupWeek:"Groups schedule for the week",studentsTitle:"Students — the four groups",groupBoxHint:"Write or paste each group's names (comma or one per line). Add boy or girl after the name; otherwise I guess from the name.",saveGroups:"Save groups",autoGender:"names guessed automatically",girlWord:"Extra girl leader",boyWord:"Extra boy leader",offDay:"Day off duty",waGroups:"edited the groups",waCfg:"edited leaders or places",weekendNote:"Day off (Fri/Sat). Showing the last school day.",allLbl:"All leaders at once (write boy or girl after each name)",allHint:"Separate names with commas, e.g. Ahmed boy, Mariam girl. The first 9 are split over the lines (3 each); the rest are extra leaders. If filled, the boxes below are ignored.",q4Leaders:"Extra leaders (enter the school only)",girlsLbl:"Names of the girl leaders (comma separated)",defPlaces:"Stairs 1 - Boys, Stairs 1 - Girls, Stairs 2 - Boys, Stairs 2 - Girls, Stairs 3 - Boys, Stairs 3 - Girls, First floor corridor ×2, Second floor corridor ×2",leaderWord:"Leader",filmResume:"▶ Resume",weekTitle:"Upcoming days",q1Leaders:"First line leaders",q2Leaders:"Second line leaders",q3Leaders:"Third line leaders",placesLbl:"Leaders' places in the school (comma separated)",cfgHint:"Put three names per box, comma separated: first at the head of the line, second in the middle, third at the end. Each day every leader moves to the next place by date.",noLeaders:"Add the leaders' names in the settings below.",leaderCol:"Leader",weekendNote:"This day is a day off (Fri/Sat).",guideDesc:"A short film: the morning assembly, then the leaders head to their places in the school. The arrangement changes automatically with the date.",mapTitle:"Mind map of today's arrangement"});
 
 const cloud=!!(window.FB_CONFIG&&window.FB_CONFIG.apiKey);
-let logs=[],unsubLog=null,firstLog=true,firstAdmins=true,canEdit=!cloud,role='visitor',curUser=null,managers=[],authMsg='',unsubAdmins=null;
+let reqs=[],myReq=null,unsubReq=null,firstReq=true,logs=[],unsubLog=null,firstLog=true,firstAdmins=true,canEdit=!cloud,role='visitor',curUser=null,managers=[],authMsg='',unsubAdmins=null;
 const api={ready:false};
 let lang='ar';
 let students=[];
@@ -1343,6 +1349,12 @@ function renderAuth(){
   $('mgrPanel').classList.toggle('hidden',!isAdm);
   $('statsRow').classList.toggle('hidden',!isAdm);
   $('notifCard').classList.toggle('hidden',role!=='owner');
+  $('reqCard').classList.toggle('hidden',role!=='owner');
+  const canAsk=cloud&&curUser&&curUser.emailVerified&&role==='visitor';
+  $('reqBox').classList.toggle('hidden',!canAsk);
+  if(canAsk)$('reqBox').innerHTML=myReq?'<div class="muted">'+esc(t('reqPending'))+'</div><button class="secondary" style="margin-top:8px" onclick="cancelRequest()">'+esc(t('reqCancel'))+'</button>':'<button onclick="requestAccess()">'+esc(t('reqBtn'))+'</button>';
+  $('reqCount').textContent=reqs.length;$('reqCount').classList.toggle('hidden',!reqs.length);
+  $('reqList').innerHTML=reqs.length?reqs.slice().sort((a,b)=>b.at-a.at).map(r=>'<div class="mgr-row"><div class="info"><div class="avatar sm">'+esc(r.email.charAt(0).toUpperCase())+'</div><div><strong>'+esc(r.email)+'</strong><div class="muted small">'+esc(fmtTime(r.at))+'</div></div></div><div class="row"><button data-req-ok="'+esc(r.email)+'">'+esc(t('reqAccept'))+'</button><button class="danger" data-req-no="'+esc(r.email)+'">'+esc(t('reqReject'))+'</button></div></div>').join(''):'<p class="muted">'+esc(t('reqNone'))+'</p>';
   $('authMsg').textContent=authMsg;
   if(curUser){
     $('authWho').textContent=curUser.email||'';
@@ -1357,8 +1369,9 @@ function renderAuth(){
   const nf=role==='owner'?feed():[];
   const seen=seenAt();
   const unread=nf.filter(n=>n.at>seen).length;
-  $('navBadge').textContent=unread;
-  $('navBadge').classList.toggle('hidden',!unread);
+  const nb=unread+(role==='owner'?reqs.length:0);
+  $('navBadge').textContent=nb;
+  $('navBadge').classList.toggle('hidden',!nb);
   $('notifCount').textContent=unread;
   $('notifCount').classList.toggle('hidden',!unread);
   $('notifList').innerHTML=nf.length?nf.map(n=>
@@ -1379,7 +1392,8 @@ function renderAuth(){
 function authErr(e){authMsg=t('authError')+' ('+((e&&(e.code||e.message))||'')+')';renderAuth()}
 
 async function onUser(u){
-  curUser=u;role='visitor';canEdit=false;managers=[];logs=[];firstAdmins=true;firstLog=true;
+  curUser=u;role='visitor';canEdit=false;managers=[];logs=[];firstAdmins=true;firstLog=true;reqs=[];myReq=null;firstReq=true;
+  if(unsubReq){unsubReq();unsubReq=null}
   if(unsubAdmins){unsubAdmins();unsubAdmins=null}
   if(unsubLog){unsubLog();unsubLog=null}
   const owner=String(window.OWNER_EMAIL||'').trim().toLowerCase();
@@ -1392,6 +1406,16 @@ async function onUser(u){
         if(s.exists()&&s.data().active===true){role='manager';canEdit=true}
       }catch(e){}
     }
+  }
+  if(role==='visitor'&&u&&u.emailVerified&&u.email){
+    try{const rs=await api.fs.getDoc(api.fs.doc(api.db,'requests',u.email.toLowerCase()));myReq=rs.exists()?{email:rs.id}:null}catch(e){}
+  }
+  if(role==='owner'){
+    unsubReq=api.fs.onSnapshot(api.fs.collection(api.db,'requests'),snap=>{
+      reqs=snap.docs.map(d=>{const x=d.data();let at=0;try{at=x.at&&x.at.toMillis?x.at.toMillis():Date.now()}catch(e){}return {email:d.id,at:at}});
+      if(!firstReq)snap.docChanges().forEach(c=>{if(c.type==='added'&&!c.doc.metadata.hasPendingWrites)toast(t('reqNew').replace('{who}',c.doc.id),8000)});
+      firstReq=false;renderAuth();
+    },()=>{});
   }
   if(role==='owner'||role==='manager'){
     unsubAdmins=api.fs.onSnapshot(api.fs.collection(api.db,'admins'),snap=>{
@@ -1493,6 +1517,31 @@ async function addManager(){
   authMsg=t('mgrAdded').replace('{n}',ok)+(bad?' ('+bad+' '+t('mgrFailed')+')':'');
   renderAuth();
 }
+async function requestAccess(){
+  if(!api.ready||!curUser||!curUser.emailVerified)return;
+  const em=String(curUser.email).toLowerCase();
+  try{
+    await api.fs.setDoc(api.fs.doc(api.db,'requests',em),{email:em,at:api.fs.serverTimestamp(),status:'pending'});
+    myReq={email:em};authMsg=t('reqSent');notifyChange(t('reqWa'));
+  }catch(e){authErr(e);return}
+  renderAuth();
+}
+async function cancelRequest(){
+  if(!api.ready||!curUser)return;
+  try{await api.fs.deleteDoc(api.fs.doc(api.db,'requests',String(curUser.email).toLowerCase()));myReq=null}catch(e){authErr(e);return}
+  authMsg='';renderAuth();
+}
+$('reqList').addEventListener('click',async function(e){
+  if(!api.ready||role!=='owner'||!curUser)return;
+  const ok=e.target.closest('[data-req-ok]'),no=e.target.closest('[data-req-no]');
+  try{
+    if(ok){const em=ok.getAttribute('data-req-ok');
+      await api.fs.setDoc(api.fs.doc(api.db,'admins',em),{email:em,active:true,addedBy:String(curUser.email).toLowerCase(),addedAt:api.fs.serverTimestamp()});
+      await api.fs.deleteDoc(api.fs.doc(api.db,'requests',em));authMsg=t('reqAccepted').replace('{who}',em)}
+    else if(no){const em=no.getAttribute('data-req-no');await api.fs.deleteDoc(api.fs.doc(api.db,'requests',em));authMsg=t('reqRejected').replace('{who}',em)}
+  }catch(er){authErr(er);return}
+  renderAuth();
+});
 async function addLog(type,target){
   if(role!=='manager'||!curUser)return;
   try{
