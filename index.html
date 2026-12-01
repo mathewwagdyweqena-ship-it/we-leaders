@@ -304,7 +304,7 @@ header .brand-logo{display:block;margin:0 auto 12px;height:132px}
 <footer>
   <div class="foot-name">Created by <strong>Mathew Wagdy</strong></div>
   <div class="foot-sub">Student at WE School Qena</div>
-  <div style="margin-top:6px;font-size:11px;opacity:.5">v11 · 1/12</div>
+  <div style="margin-top:6px;font-size:11px;opacity:.5">v12 · 1/12</div>
 </footer>
 
 <script>
@@ -992,8 +992,10 @@ function saveLocal(){
   try{localStorage.setItem(KEY,JSON.stringify(cloud?{lang}:{students,cfg,lang}))}catch(e){}
 }
 window.WA_CONFIG=window.WA_CONFIG||{phone:'',key:''}; // رقم الواتس ومفتاح CallMeBot (انظر الشرح)
+let lastNotify={};
 function notifyChange(what){
   try{
+    const now=Date.now();if(lastNotify[what]&&now-lastNotify[what]<20000)return;lastNotify[what]=now;
     const c=window.WA_CONFIG;if(!c.phone||!c.key||!cloud||role==='owner'||!curUser)return;
     const txt='WE LEADERS: '+String(curUser.email)+' '+what;
     fetch('https://api.callmebot.com/whatsapp.php?phone='+encodeURIComponent(c.phone)+'&text='+encodeURIComponent(txt)+'&apikey='+encodeURIComponent(c.key),{mode:'no-cors'}).catch(()=>{});
@@ -1041,7 +1043,7 @@ function toggleLanguage(){
   renderAll();
 }
 
-function saveGroups(){
+function saveGroups(silent){
   if(!allowed())return;
   const old=students.slice(),out=[];let unk=0;
   for(let n=1;n<=4;n++){
@@ -1051,7 +1053,7 @@ function saveGroups(){
       out.push({id:ex?ex.id:Date.now()+'-'+Math.random().toString(36).slice(2,7),name:p.name,grade:ex?ex.grade:'g1',group:String(n),gender:p.girl?'girl':'boy'});
     });
   }
-  students=out;save();renderAll();toast(t('added')+(unk?' · '+unk+' '+t('autoGender'):''));
+  students=out;save();renderAll();if(silent!==true)toast(t('added')+(unk?' · '+unk+' '+t('autoGender'):''));
   notifyChange(t('waGroups'));
 }
 
@@ -1208,10 +1210,10 @@ window.filmData=function(){
   return {date:dayText(viewDate),leaders:A,places:placeList(),placeG:placeEntries().map(e=>e.g),lines:[1,2,3].map(lineName),radio:{r:cfg.r||'',l:cfg.l||''}};
 };
 
-function saveCfg(){
+function saveCfg(silent){
   if(!allowed())return;
   cfg={r:$('cfgR').value.trim(),l:$('cfgL').value.trim(),q1:$('cfgQ1').value.trim(),q2:$('cfgQ2').value.trim(),q3:$('cfgQ3').value.trim(),q4:$('cfgQ4').value.trim(),all:$('cfgAll').value.trim(),girls:$('cfgGirls').value.trim(),pl:$('cfgPl').value.trim()};
-  save();renderAll();toast(t('cfgSaved'));notifyChange(t('waCfg'));
+  save();renderAll();if(silent!==true)toast(t('cfgSaved'));notifyChange(t('waCfg'));
 }
 function renderCfg(){
   
@@ -1521,6 +1523,14 @@ async function initCloud(){
 
 load();
 applyLang();
+(function(){
+  let tc=null,tg=null;
+  document.addEventListener('input',function(e){
+    const id=e.target&&e.target.id||'';
+    if(/^cfg/.test(id)){clearTimeout(tc);tc=setTimeout(function(){if(canEdit)saveCfg(true)},1500)}
+    else if(/^gbox/.test(id)){clearTimeout(tg);tg=setTimeout(function(){if(canEdit)saveGroups(true)},1800)}
+  });
+})();
 filmInit();renderAll();
 initCloud();
 </script>
