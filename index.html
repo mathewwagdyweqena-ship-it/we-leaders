@@ -132,7 +132,6 @@ header .brand-logo{display:block;margin:0 auto 12px;height:132px}
   <nav>
     <button onclick="show('home')" data-i18n="home">الرئيسية</button>
     <button onclick="show('students')" data-i18n="students">الطلاب</button>
-    <button onclick="show('lines')" data-i18n="lines">الطوابير</button>
     <button onclick="show('map')" data-i18n="map">الخريطة الذهنية</button>
     <button onclick="show('guide')" data-i18n="guide">دليل الحركة</button>
     <button onclick="show('admin')" style="position:relative"><span data-i18n="admin">الإدارة</span><span id="navBadge" class="nbadge hidden"></span></button>
@@ -146,7 +145,6 @@ header .brand-logo{display:block;margin:0 auto 12px;height:132px}
   <div class="grid">
     <div class="card"><h3 data-i18n="studentsCount">عدد الطلاب</h3><div class="stat" id="total">0</div></div>
     <div class="card"><h3 data-i18n="groupsCount">المجموعات</h3><div class="stat">4</div></div>
-    <div class="card"><h3 data-i18n="linesCount">الطوابير</h3><div class="stat">3</div></div>
     <div class="card"><h3 data-i18n="leadersCount">القادة</h3><div class="stat" id="leaders">0</div></div>
   </div>
   <p data-i18n="intro">نظّم الطلاب والمجموعات والطوابير والأنشطة المدرسية من مكان واحد.</p>
@@ -164,17 +162,6 @@ header .brand-logo{display:block;margin:0 auto 12px;height:132px}
   <p data-i18n="groupDesc">وزّع الطلاب المسجلين على أربع مجموعات بالتساوي مع مراعاة النوع.</p>
   <button class="edit-only" onclick="randomize()" data-i18n="distribute">توزيع الطلاب تلقائياً</button>
   <div id="groupList"></div>
-</section>
-
-<section id="lines" class="hidden">
-  <h2 data-i18n="linesTitle">تنظيم الطوابير</h2>
-  <div class="grid">
-    <div class="card"><h3 data-i18n="line1">الطابور الأول</h3><div id="line1">—</div></div>
-    <div class="card"><h3 data-i18n="line2">الطابور الثاني</h3><div id="line2">—</div></div>
-    <div class="card"><h3 data-i18n="line3">الطابور الثالث</h3><div id="line3">—</div></div>
-  </div>
-  <button onclick="renderParade()" data-i18n="refreshParade">تحديث أسماء الطوابير</button>
-  <p class="muted" data-i18n="lineNote">هذه خانات تنظيمية؛ حدّدوا ترتيب الوقوف الفعلي حسب تعليمات المدرسة.</p>
 </section>
 
 <section id="map" class="hidden">
@@ -317,7 +304,7 @@ header .brand-logo{display:block;margin:0 auto 12px;height:132px}
 <footer>
   <div class="foot-name">Created by <strong>Mathew Wagdy</strong></div>
   <div class="foot-sub">Student at WE School Qena</div>
-  <div style="margin-top:6px;font-size:11px;opacity:.5">v10 · 30/11</div>
+  <div style="margin-top:6px;font-size:11px;opacity:.5">v11 · 1/12</div>
 </footer>
 
 <script>
@@ -1124,13 +1111,7 @@ function renderGroups(){
   $('groupList').innerHTML='<div class="grid">'+html+'</div>';
 }
 
-function renderLines(){
-  ['g1','g2','g3'].forEach((g,i)=>{
-    const list=students.filter(s=>s.grade===g);
-    $('line'+(i+1)).innerHTML=list.length?list.map(s=>esc(s.name)).join('<br>'):'—';
-  });
-}
-
+function renderLines(){}
 function renderParade(){renderLines()}
 
 function renderAll(){
@@ -1237,7 +1218,7 @@ function renderCfg(){
   [['cfgR','r'],['cfgL','l'],['cfgQ1','q1'],['cfgQ2','q2'],['cfgQ3','q3'],['cfgQ4','q4'],['cfgAll','all'],['cfgGirls','girls'],['cfgPl','pl']].forEach(function(p){
     const el=$(p[0]);if(el&&document.activeElement!==el)el.value=cfg[p[1]]||(p[1]==='pl'?t('defPlaces'):'');
   });
-  $('leaders').textContent=(cfg.r?1:0)+(cfg.l?1:0)+leaderList().length;
+  $('leaders').textContent=(cfg.r?1:0)+(cfg.l?1:0)+(splitList(cfg.all).length||[1,2,3,4].reduce((a,i)=>a+splitList(cfg['q'+i]).length,0));
 }
 
 function renderDay(){
