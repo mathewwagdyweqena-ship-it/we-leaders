@@ -318,7 +318,7 @@ header .brand-logo{display:block;margin:0 auto 12px;height:132px}
 <footer>
   <div class="foot-name">Created by <strong>Mathew Wagdy</strong></div>
   <div class="foot-sub">Student at WE School Qena</div>
-  <div style="margin-top:6px;font-size:11px;opacity:.5">v23 · 2/12</div>
+  <div style="margin-top:6px;font-size:11px;opacity:.5">v24 · 2/12</div>
 </footer>
 
 <script>
@@ -1535,7 +1535,7 @@ async function authLogin(){
 }
 async function authGoogle(){
   if(!api.ready)return;
-  try{const c=await api.au.signInWithPopup(api.auth,new api.au.GoogleAuthProvider());await afterAuth(c.user)}catch(e){authErr(e)}
+  try{const gp=new api.au.GoogleAuthProvider();gp.setCustomParameters({prompt:'select_account'});const c=await api.au.signInWithPopup(api.auth,gp);await afterAuth(c.user)}catch(e){authErr(e)}
 }
 async function authSignup(){
   if(!api.ready)return;
