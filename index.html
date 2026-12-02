@@ -318,7 +318,7 @@ header .brand-logo{display:block;margin:0 auto 12px;height:132px}
 <footer>
   <div class="foot-name">Created by <strong>Mathew Wagdy</strong></div>
   <div class="foot-sub">Student at WE School Qena</div>
-  <div style="margin-top:6px;font-size:11px;opacity:.5">v17 · 2/12</div>
+  <div style="margin-top:6px;font-size:11px;opacity:.5">v18 · 2/12</div>
 </footer>
 
 <script>
@@ -1226,11 +1226,12 @@ function parseNames(text){
   });
   return out;
 }
-function leaderList(){
+function activeGroup(d){const gs=[1,2,3,4].filter(g=>students.some(x=>String(x.group)===String(g)));return gs.length?gs[mod(schoolIdx(d||viewDate),gs.length)]:0}
+function leaderList(d){
   const out=[],all=parseNames(cfg.all);
   if(all.length){all.forEach((p,i)=>{out.push({name:p.name,girl:p.girl,line:i<9?Math.floor(i/3)+1:0})})}
   else if(![1,2,3,4].some(i=>parseNames(cfg['q'+i]).length)&&students.length){
-    students.forEach((st,i)=>out.push({name:st.name,girl:st.gender==='girl',line:i<9?Math.floor(i/3)+1:0}));
+    const ag=activeGroup(d);students.filter(x=>String(x.group)===String(ag)).forEach((st,i)=>out.push({name:st.name,girl:st.gender==='girl',line:i<9?Math.floor(i/3)+1:0}));
   }else{
   [1,2,3].forEach(i=>{const a=parseNames(cfg['q'+i]);for(let k=0;k<3;k++){const p=a[k]?a[k]:{name:t('leaderWord')+' '+((i-1)*3+k+1),girl:false};out.push({name:p.name,girl:p.girl,line:i})}});
   parseNames(cfg.q4).forEach(p=>{out.push({name:p.name,girl:p.girl,line:0})});}
@@ -1266,10 +1267,10 @@ function assignDay(n,L,E,S){
   if(nl)order.forEach(k=>tryK(k,{}));
   return L.map((l,i)=>matchL[i]>=0?S[matchL[i]]:-1);
 }
-function assign(d){
-  const L=leaderList(),E=placeEntries(),Pl=E.map(e=>e.name),S=slotList(),n=schoolIdx(d);
-  const cur=assignDay(n,L,E,S),prv=assignDay(n-1,L,E,S);
-  return L.map((l,i)=>({name:l.name,line:l.line,idx:i,girl:!!(l.girl||isGirl(l.name)),role:l.line?(i===2?'backR':i===6?'backC':i===7?'backL':(i===5||i===8)?'late':'line'):'extra',pi:cur[i],place:cur[i]>=0?Pl[cur[i]]:t('offDay'),prev:prv[i]>=0?Pl[prv[i]]:t('offDay')}));
+function assign(d,noPrev){
+  const L=leaderList(d),E=placeEntries(),Pl=E.map(e=>e.name),S=slotList(),n=schoolIdx(d);
+  const cur=assignDay(n,L,E,S),PA=noPrev?[]:assign(nextSchool(d,-1),true);
+  return L.map((l,i)=>({name:l.name,line:l.line,idx:i,girl:!!(l.girl||isGirl(l.name)),role:l.line?(i===2?'backR':i===6?'backC':i===7?'backL':(i===5||i===8)?'late':'line'):'extra',pi:cur[i],place:cur[i]>=0?Pl[cur[i]]:t('offDay'),prev:(PA.find(x=>x.name===l.name)||{place:t('offDay')}).place}));
 }
 function lineName(i){return t('line'+i)}
 window.filmData=function(){
@@ -1308,8 +1309,9 @@ function renderDay(){
   const wk=d=>{try{return d.toLocaleDateString(lang==='ar'?'ar-EG':'en-GB',{weekday:'long'})}catch(e){return ''}};
   const dm=d=>{try{return d.toLocaleDateString(lang==='ar'?'ar-EG':'en-GB',{day:'numeric',month:'long'})}catch(e){return ''}};
   let h='<tr><th>'+esc(t('leaderCol'))+'</th>'+days.map(d=>'<th'+(dayNum(d)===dayNum(td)?' class="today"':'')+'>'+esc(wk(d))+'<br><small>'+esc(dm(d))+'</small></th>').join('')+'</tr>';
-  const L=leaderList(),WA=days.map(d=>assign(d));
-  L.forEach((l,i)=>{h+='<tr><td><strong>'+esc(l.name)+(l.line?'':' ★')+'</strong></td>'+WA.map(a=>'<td>'+esc(a[i].place)+'</td>').join('')+'</tr>'});
+  const WA=days.map(d=>assign(d)),names=[];
+  WA.forEach(a=>a.forEach(x=>{if(!names.some(n=>n.name===x.name))names.push(x)}));
+  names.forEach(l=>{h+='<tr><td><strong>'+esc(l.name)+'</strong></td>'+WA.map(a=>{const x=a.find(y=>y.name===l.name);return '<td>'+esc(x?x.place:'—')+'</td>'}).join('')+'</tr>'});
   $('weekTbl').innerHTML=h;
   renderMind(A);
   filmRefresh();
