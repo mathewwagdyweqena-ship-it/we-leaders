@@ -318,7 +318,7 @@ header .brand-logo{display:block;margin:0 auto 12px;height:132px}
 <footer>
   <div class="foot-name">Created by <strong>Mathew Wagdy</strong></div>
   <div class="foot-sub">Student at WE School Qena</div>
-  <div style="margin-top:6px;font-size:11px;opacity:.5">v25 · 2/12</div>
+  <div style="margin-top:6px;font-size:11px;opacity:.5">v26 · 2/12</div>
 </footer>
 
 <script>
@@ -1413,7 +1413,7 @@ function renderAuth(){
   $('statsRow').classList.toggle('hidden',!isAdm);
   $('notifCard').classList.toggle('hidden',role!=='owner');
   $('reqCard').classList.toggle('hidden',role!=='owner');
-  const canAsk=false; // الطلبات مقفولة: المدير بيتضاف من المالك بس
+  const canAsk=cloud&&curUser&&curUser.emailVerified&&role==='visitor';
   $('reqBox').classList.toggle('hidden',!canAsk);
   if(canAsk)$('reqBox').innerHTML=myReq?'<div class="muted">'+esc(t('reqPending'))+'</div><button class="secondary" style="margin-top:8px" onclick="cancelRequest()">'+esc(t('reqCancel'))+'</button>':'<button onclick="requestAccess()">'+esc(t('reqBtn'))+'</button>';
   $('reqCount').textContent=reqs.length;$('reqCount').classList.toggle('hidden',!reqs.length);
