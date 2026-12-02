@@ -318,7 +318,7 @@ header .brand-logo{display:block;margin:0 auto 12px;height:132px}
 <footer>
   <div class="foot-name">Created by <strong>Mathew Wagdy</strong></div>
   <div class="foot-sub">Student at WE School Qena</div>
-  <div style="margin-top:6px;font-size:11px;opacity:.5">v26 · 2/12</div>
+  <div style="margin-top:6px;font-size:11px;opacity:.5">v27 · 2/12</div>
 </footer>
 
 <script>
@@ -1412,7 +1412,7 @@ function renderAuth(){
   $('mgrPanel').classList.toggle('hidden',!isAdm);
   $('statsRow').classList.toggle('hidden',!isAdm);
   $('notifCard').classList.toggle('hidden',role!=='owner');
-  $('reqCard').classList.toggle('hidden',role!=='owner');
+  $('reqCard').classList.toggle('hidden',!isAdm);
   const canAsk=cloud&&curUser&&curUser.emailVerified&&role==='visitor';
   $('reqBox').classList.toggle('hidden',!canAsk);
   if(canAsk)$('reqBox').innerHTML=myReq?'<div class="muted">'+esc(t('reqPending'))+'</div><button class="secondary" style="margin-top:8px" onclick="cancelRequest()">'+esc(t('reqCancel'))+'</button>':'<button onclick="requestAccess()">'+esc(t('reqBtn'))+'</button>';
@@ -1432,7 +1432,7 @@ function renderAuth(){
   const nf=role==='owner'?feed():[];
   const seen=seenAt();
   const unread=nf.filter(n=>n.at>seen).length;
-  const nb=unread+(role==='owner'?reqs.length:0);
+  const nb=unread+((role==='owner'||role==='manager')?reqs.length:0);
   $('navBadge').textContent=nb;
   $('navBadge').classList.toggle('hidden',!nb);
   $('notifCount').textContent=unread;
@@ -1473,7 +1473,7 @@ async function onUser(u){
   if(role==='visitor'&&u&&u.emailVerified&&u.email){
     try{const rs=await api.fs.getDoc(api.fs.doc(api.db,'requests',u.email.toLowerCase()));myReq=rs.exists()?{email:rs.id}:null}catch(e){}
   }
-  if(role==='owner'){
+  if(role==='owner'||role==='manager'){
     unsubReq=api.fs.onSnapshot(api.fs.collection(api.db,'requests'),snap=>{
       reqs=snap.docs.map(d=>{const x=d.data();let at=0;try{at=x.at&&x.at.toMillis?x.at.toMillis():Date.now()}catch(e){}return {email:d.id,at:at}});
       if(!firstReq)snap.docChanges().forEach(c=>{if(c.type==='added'&&!c.doc.metadata.hasPendingWrites)toast(t('reqNew').replace('{who}',c.doc.id),8000)});
@@ -1595,7 +1595,7 @@ async function cancelRequest(){
   authMsg='';renderAuth();
 }
 $('reqList').addEventListener('click',async function(e){
-  if(!api.ready||role!=='owner'||!curUser)return;
+  if(!api.ready||(role!=='owner'&&role!=='manager')||!curUser)return;
   const ok=e.target.closest('[data-req-ok]'),no=e.target.closest('[data-req-no]');
   try{
     if(ok){const em=ok.getAttribute('data-req-ok');
